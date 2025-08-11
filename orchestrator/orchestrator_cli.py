@@ -254,7 +254,18 @@ def test_orchestrator_setup(project_root: Optional[Path] = None) -> bool:
     total_tests += 1
     try:
         if project_root is None:
-            project_root = Path.cwd()
+            current_path = Path.cwd()
+            # If we're inside .taskmaster, go up one level
+            if current_path.name == ".taskmaster":
+                project_root = current_path.parent
+            else:
+                # Check if we're in a subdirectory of .taskmaster
+                for parent in current_path.parents:
+                    if parent.name == ".taskmaster":
+                        project_root = parent.parent
+                        break
+                else:
+                    project_root = current_path
         
         taskmaster_dir = project_root / ".taskmaster"
         orchestrator_dir = taskmaster_dir / "orchestrator"

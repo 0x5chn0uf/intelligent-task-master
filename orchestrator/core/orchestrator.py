@@ -86,7 +86,7 @@ class TaskOrchestrator:
             enable_sara: Enable Sara Engine integration
             log_level: Logging level (DEBUG, INFO, WARNING, ERROR)
         """
-        self.project_root = Path(project_root) if project_root else Path.cwd()
+        self.project_root = self._detect_project_root(project_root)
         self.enable_sara = enable_sara
         
         # Setup logging
@@ -114,6 +114,33 @@ class TaskOrchestrator:
                 self.sara_enrichment = None
         else:
             self.sara_enrichment = None
+    
+    def _detect_project_root(self, project_root: Optional[Path]) -> Path:
+        """
+        Detect correct project root, handling case where we're already inside .taskmaster.
+        
+        Args:
+            project_root: Explicitly provided project root, or None to auto-detect
+            
+        Returns:
+            Correct project root path
+        """
+        if project_root:
+            return Path(project_root)
+        
+        current_path = Path.cwd()
+        
+        # If we're inside a .taskmaster directory, go up one level
+        if current_path.name == ".taskmaster":
+            return current_path.parent
+        
+        # If we're inside a subdirectory of .taskmaster, find the .taskmaster parent
+        for parent in current_path.parents:
+            if parent.name == ".taskmaster":
+                return parent.parent
+        
+        # Default to current directory
+        return current_path
     
     def run_task_workflow(self, task_id: str, resume: bool = True) -> WorkflowResult:
         """
