@@ -295,6 +295,42 @@ def resume_workflow_after_implementation(task_id: str, project_root: Optional[Pa
         return False
 
 
+def complete_workflow_archiving(task_id: str, project_root: Optional[Path] = None) -> bool:
+    """
+    Complete workflow after Claude Code finishes archiving.
+    
+    Args:
+        task_id: TaskMaster task ID
+        project_root: Project root directory
+        
+    Returns:
+        True if completion successful
+    """
+    try:
+        print(f"🏁 Completing workflow archiving for Task {task_id}")
+        
+        orchestrator = TaskOrchestrator(
+            project_root=project_root,
+            enable_sara=False,  # Archiving already done
+            log_level="INFO"
+        )
+        
+        result = orchestrator.complete_archiving(task_id)
+        
+        if result.success:
+            print(f"✅ SUCCESS: {result.message}")
+            print(f"📋 Task {task_id} workflow FULLY COMPLETED with mandatory archiving")
+            print(f"🎯 Documentation gap PREVENTED - 100% archiving compliance achieved")
+            return True
+        else:
+            print(f"❌ FAILED: {result.message}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Error completing workflow archiving: {e}")
+        return False
+
+
 def test_orchestrator_setup(project_root: Optional[Path] = None) -> bool:
     """
     Test orchestrator setup and configuration.
@@ -454,6 +490,10 @@ def main():
     resume_parser = subparsers.add_parser("resume", help="Resume workflow after Claude Code completes implementation")
     resume_parser.add_argument("task_id", help="TaskMaster task ID")
     
+    # Complete-archiving command
+    complete_archiving_parser = subparsers.add_parser("complete-archiving", help="Complete workflow after Claude Code finishes archiving")
+    complete_archiving_parser.add_argument("task_id", help="TaskMaster task ID")
+    
     args = parser.parse_args()
     
     if not args.command:
@@ -500,6 +540,12 @@ def main():
     
     elif args.command == "resume":
         success = resume_workflow_after_implementation(
+            task_id=args.task_id,
+            project_root=args.project_root
+        )
+    
+    elif args.command == "complete-archiving":
+        success = complete_workflow_archiving(
             task_id=args.task_id,
             project_root=args.project_root
         )

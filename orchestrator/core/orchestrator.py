@@ -571,45 +571,118 @@ class TaskOrchestrator:
     
     def _execute_archive_phase(self, task_id: str, task_context: Dict[str, Any], 
                              workflow_state: Dict[str, Any]) -> WorkflowResult:
-        """Execute MANDATORY ARCHIVE phase - cannot be skipped."""
+        """
+        Execute MANDATORY ARCHIVE phase - hands off to Claude Code for meaningful archiving.
+        
+        This phase:
+        1. CANNOT BE SKIPPED - ensures 100% archiving compliance
+        2. Provides complete task context to Claude Code 
+        3. PAUSES orchestrator execution
+        4. Returns control to Claude Code for detailed reflection and context updates
+        5. Claude Code should call orchestrator.complete_archiving(task_id) when done
+        """
         try:
-            # Generate reflection
-            reflection_data = self._generate_reflection(task_id, task_context, workflow_state)
+            # Prepare archiving guidance for Claude Code
+            archiving_guidance = self._prepare_archiving_guidance(task_id, task_context, workflow_state)
             
-            # Update memory bank
-            memory_updated = self.integration_hub.update_memory_bank(task_id, reflection_data)
+            # Create archiving handoff file for Claude Code
+            handoff_file = self.state_dir / f"archiving_handoff_{task_id}.json"
+            with open(handoff_file, 'w') as f:
+                json.dump({
+                    "task_id": task_id,
+                    "phase": "archive",
+                    "status": "awaiting_claude_code",
+                    "created_at": datetime.now().isoformat(),
+                    "task_context": task_context,
+                    "workflow_state": workflow_state,
+                    "archiving_guidance": archiving_guidance,
+                    "critical_requirement": "ARCHIVING IS MANDATORY - Task cannot be completed without proper archiving",
+                    "instructions_for_claude": {
+                        "what_to_do": "Create comprehensive reflection, update memory bank, and capture lessons learned",
+                        "when_done": f"Run: python3 .taskmaster/orchestrator/orchestrator_cli.py complete-archiving {task_id}",
+                        "guidance_file": str(handoff_file),
+                        "requirements": [
+                            "Generate detailed reflection on what was implemented",
+                            "Update progress.md with meaningful insights", 
+                            "Update activeContext.md with current project state",
+                            "Capture lessons learned for future tasks",
+                            "Archive significant code patterns or approaches used",
+                            "Update systemPatterns.md if new patterns emerged"
+                        ]
+                    }
+                }, f, indent=2)
             
-            # Ensure archiving cannot be skipped
-            if not memory_updated:
-                # Emergency archiving fallback
-                emergency_archive = self._emergency_archive(task_id, task_context, reflection_data)
-                if not emergency_archive:
-                    return WorkflowResult(
-                        success=False,
-                        message="CRITICAL: Archive phase failed - task cannot be completed without archiving",
-                        phase="archive",
-                        data={"archive_failed": True}
-                    )
-            
+            # Mark workflow as paused for MANDATORY archiving
             return WorkflowResult(
                 success=True,
-                message="MANDATORY archive phase completed - no documentation gap",
+                message=f"ARCHIVE phase ready - Claude Code must now create comprehensive reflection for Task {task_id}",
                 phase="archive",
                 data={
-                    "archived": True,
-                    "memory_updated": memory_updated,
-                    "reflection_generated": True
+                    "status": "awaiting_claude_code_archiving",
+                    "handoff_file": str(handoff_file),
+                    "archiving_guidance": archiving_guidance,
+                    "mandatory": True,
+                    "next_action": f"Claude Code MUST archive and then run: orchestrator_cli.py complete-archiving {task_id}",
+                    "critical_note": "Task cannot be marked complete without archiving"
                 }
             )
             
         except Exception as e:
-            # Archive phase failure is critical - prevent task completion
+            # Archive phase setup failure is critical
             return WorkflowResult(
                 success=False,
-                message=f"CRITICAL ARCHIVE FAILURE: {e} - Task cannot be marked complete",
+                message=f"CRITICAL: Archive phase setup failed: {e} - Task cannot be completed",
                 phase="archive",
                 data={"critical_failure": str(e)}
             )
+    
+    def _prepare_archiving_guidance(self, task_id: str, task_context: Dict[str, Any], 
+                                  workflow_state: Dict[str, Any]) -> Dict[str, Any]:
+        """Prepare comprehensive archiving guidance for Claude Code."""
+        return {
+            "task_summary": {
+                "id": task_id,
+                "title": task_context.get("title", "Unknown Task"),
+                "description": task_context.get("description", "No description available"),
+                "completed_phases": workflow_state.get("completed_phases", []),
+                "duration": workflow_state.get("duration", "Unknown"),
+                "started_at": workflow_state.get("started_at", "Unknown")
+            },
+            "archiving_requirements": [
+                "Create detailed reflection on implementation approach and decisions",
+                "Document any challenges encountered and how they were resolved",
+                "Capture reusable patterns, utilities, or approaches developed",
+                "Update project context with current state and new capabilities",
+                "Record lessons learned for future similar tasks",
+                "Update memory bank files with meaningful, searchable content"
+            ],
+            "memory_bank_targets": {
+                "progress.md": "Add entry with implementation insights and outcomes",
+                "activeContext.md": "Update current project state and new capabilities", 
+                "systemPatterns.md": "Document any new patterns or architectural decisions",
+                "archive/": "Create task-specific archive with detailed implementation notes"
+            },
+            "reflection_framework": [
+                "What was the core problem and how was it solved?",
+                "What implementation approach was taken and why?",
+                "What challenges were encountered and how were they resolved?",
+                "What patterns or utilities were created that could be reused?",
+                "How does this change affect the overall project architecture?",
+                "What would you do differently next time?",
+                "What new capabilities or features does the project now have?"
+            ],
+            "success_criteria": [
+                "Detailed reflection captures implementation insights",
+                "Memory bank files updated with meaningful content",
+                "Project context accurately reflects new state",
+                "Future developers can understand what was done and why",
+                "Lessons learned are captured for project improvement"
+            ],
+            "completion_signal": {
+                "command": f"python3 .taskmaster/orchestrator/orchestrator_cli.py complete-archiving {task_id}",
+                "description": "Run this command when archiving is complete to finalize task"
+            }
+        }
     
     def _generate_reflection(self, task_id: str, task_context: Dict[str, Any], 
                            workflow_state: Dict[str, Any]) -> Dict[str, Any]:
@@ -826,6 +899,31 @@ class TaskOrchestrator:
                         data=phase_result.data
                     )
                 
+                # Check for archiving handoff
+                if (phase == WorkflowPhase.ARCHIVE and 
+                    phase_result.data.get("status") == "awaiting_claude_code_archiving"):
+                    
+                    # Save current state and pause for MANDATORY archiving
+                    workflow_state["status"] = "paused_for_archiving"
+                    workflow_state["awaiting_claude_code"] = True
+                    workflow_state["handoff_file"] = phase_result.data.get("handoff_file")
+                    workflow_state["completed_phases"] = completed_phases + ["implement", "complete"]
+                    self._save_workflow_state(task_id, workflow_state)
+                    
+                    return WorkflowResult(
+                        success=True,
+                        message=(f"Implementation completed, now paused for MANDATORY archiving. "
+                               f"{phase_result.message}"),
+                        phase=phase.value,
+                        data={
+                            **phase_result.data,
+                            "workflow_paused": True,
+                            "implementation_completed": True,
+                            "archiving_mandatory": True,
+                            "resume_command": f"python3 .taskmaster/orchestrator/orchestrator_cli.py complete-archiving {task_id}"
+                        }
+                    )
+                
                 # Mark phase as completed
                 completed_phases.append(phase.value)
                 workflow_state["completed_phases"] = completed_phases
@@ -959,6 +1057,31 @@ class TaskOrchestrator:
                         }
                     )
                 
+                # Check for archiving handoff (in resume_after_planning)
+                elif (phase == WorkflowPhase.ARCHIVE and 
+                      phase_result.data.get("status") == "awaiting_claude_code_archiving"):
+                    
+                    # Save current state and pause for MANDATORY archiving
+                    workflow_state["status"] = "paused_for_archiving"
+                    workflow_state["awaiting_claude_code"] = True
+                    workflow_state["handoff_file"] = phase_result.data.get("handoff_file")
+                    workflow_state["completed_phases"] = completed_phases + ["plan", "implement", "complete"]
+                    self._save_workflow_state(task_id, workflow_state)
+                    
+                    return WorkflowResult(
+                        success=True,
+                        message=(f"All phases completed, now paused for MANDATORY archiving. "
+                               f"{phase_result.message}"),
+                        phase=phase.value,
+                        data={
+                            **phase_result.data,
+                            "workflow_paused": True,
+                            "all_phases_completed": True,
+                            "archiving_mandatory": True,
+                            "resume_command": f"python3 .taskmaster/orchestrator/orchestrator_cli.py complete-archiving {task_id}"
+                        }
+                    )
+                
                 # Mark phase as completed
                 completed_phases.append(phase.value)
                 workflow_state["completed_phases"] = completed_phases
@@ -986,5 +1109,80 @@ class TaskOrchestrator:
                 success=False,
                 message=f"Resume after planning failed: {e}",
                 phase="resume-planning",
+                data={"error": str(e)}
+            )
+    
+    def complete_archiving(self, task_id: str) -> WorkflowResult:
+        """
+        Complete workflow after Claude Code has finished archiving.
+        
+        Args:
+            task_id: TaskMaster task ID
+            
+        Returns:
+            WorkflowResult with completion status
+        """
+        try:
+            # Check if workflow is paused for archiving
+            workflow_state = self.get_workflow_status(task_id)
+            if not workflow_state:
+                return WorkflowResult(
+                    success=False,
+                    message=f"No workflow found for Task {task_id}",
+                    phase="complete-archiving",
+                    data={"error": "Workflow not found"}
+                )
+            
+            if workflow_state.get("status") != "paused_for_archiving":
+                return WorkflowResult(
+                    success=False,
+                    message=f"Task {task_id} is not paused for archiving (status: {workflow_state.get('status')})",
+                    phase="complete-archiving",
+                    data={"current_status": workflow_state.get("status")}
+                )
+            
+            self.logger.info(f"Completing archiving and finalizing workflow for Task {task_id}")
+            
+            # Clean up archiving handoff file
+            handoff_file = Path(workflow_state.get("handoff_file", ""))
+            if handoff_file.exists():
+                handoff_file.unlink()
+            
+            # Mark ARCHIVE phase as completed
+            completed_phases = workflow_state.get("completed_phases", [])
+            if "archive" not in completed_phases:
+                completed_phases.append("archive")
+            
+            # Mark workflow as completed with archiving
+            workflow_state["status"] = WorkflowStatus.ARCHIVED.value
+            workflow_state["completed_phases"] = completed_phases
+            workflow_state["completed_at"] = datetime.now().isoformat()
+            workflow_state["awaiting_claude_code"] = False
+            workflow_state["archiving_completed"] = True
+            self._save_workflow_state(task_id, workflow_state)
+            
+            # Clean up checkpoint (workflow fully completed)
+            self._remove_checkpoint(task_id)
+            
+            self.logger.info(f"Task {task_id} workflow completed with mandatory archiving")
+            
+            return WorkflowResult(
+                success=True,
+                message=f"✅ Task {task_id} workflow completed successfully with mandatory archiving",
+                phase="archive",
+                data={
+                    "completed_phases": completed_phases,
+                    "archiving_completed": True,
+                    "documentation_gap_prevented": True,
+                    "final_status": "archived"
+                }
+            )
+            
+        except Exception as e:
+            self.logger.error(f"Failed to complete archiving for Task {task_id}: {e}")
+            return WorkflowResult(
+                success=False,
+                message=f"Archiving completion failed: {e}",
+                phase="complete-archiving",
                 data={"error": str(e)}
             )

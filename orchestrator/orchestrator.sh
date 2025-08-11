@@ -35,6 +35,7 @@ show_usage() {
     echo "  list                  List active workflows"
     echo "  resume-planning <id>  Resume after Claude Code completes planning"
     echo "  resume <task_id>      Resume after Claude Code completes implementation"
+    echo "  complete-archiving <id> Complete after Claude Code finishes archiving"
     echo "  cleanup               Clean old workflows"
     echo "  test                  Test orchestrator setup"
     echo "  help                  Show this help message"
