@@ -1,0 +1,11 @@
+# Task ID: 120
+# Title: Switch to PostgreSQL/MySQL for Local and Test Environments
+# Status: done
+# Dependencies: 43
+# Priority: high
+# Description: Migrate the current SQLite test and local development database to a robust RDBMS compatible with Alembic migrations, ensuring full support for ALTER COLUMN operations.
+# Details:
+Replace the SQLite setup with PostgreSQL (or MySQL) in both local development and CI environments. This involves updating configuration files and environment variables, revising Docker Compose definitions to include the new database service, and modifying connection strings across the application. Update all Alembic migration scripts to ensure that operations such as ALTER COLUMN function correctly on the new database. Provide comprehensive documentation for developers on how to initialize and use the new database setup, and ensure that CI pipelines are updated accordingly.
+
+# Test Strategy:
+Verify the successful connection from the application to the new database in a local Docker environment and within the CI pipeline. Execute all Alembic migrations, particularly ALTER COLUMN commands, to confirm proper schema evolution without errors. Run integration tests to ensure that all database-related functionality works as expected and validate that rollback and forward migrations perform reliably. Additionally, review developer documentation and perform manual tests to simulate local database setup scenarios.

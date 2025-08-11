@@ -1,0 +1,55 @@
+# Task ID: 14
+# Title: Add Edge Case Tests for Core Features
+# Status: pending
+# Dependencies: 6, 9
+# Priority: medium
+# Description: Develop and implement tests for edge cases in core functionalities such as wallets, transactions, security, and API.
+# Details:
+To ensure the robustness of the core functionalities, implement comprehensive edge case testing. Focus on the following areas: 
+
+1. **Wallets**: Test scenarios such as invalid wallet addresses, maximum and minimum balance limits, and concurrent wallet updates.
+2. **Transactions**: Include tests for transaction limits, invalid transaction formats, and concurrency issues.
+3. **Security**: Test for edge cases in authentication, such as invalid login attempts, session expiration, and role-based access control.
+4. **API**: Test API endpoints for rate limits, malformed requests, and unexpected data types.
+
+Use a testing framework like Pytest to automate these tests. Ensure that each test is isolated and can be run independently. Document each test case with expected outcomes and any assumptions made.
+
+# Test Strategy:
+1. **Wallets**: Verify tests for invalid addresses return appropriate error messages. Check that balance limits are enforced and concurrent updates do not lead to data corruption.
+2. **Transactions**: Ensure that transactions exceeding limits are rejected and invalid formats are handled gracefully. Test concurrent transactions for consistency.
+3. **Security**: Confirm that invalid login attempts are logged and handled correctly. Test session management and role-based access control for edge cases.
+4. **API**: Validate that API rate limits are respected and malformed requests return correct error codes. Test with unexpected data types to ensure stability.
+
+Run all tests using a CI/CD pipeline to ensure they pass consistently. Review test coverage reports to identify any gaps in edge case testing.
+
+# Subtasks:
+## 1. Identify Edge Cases for Core Features [pending]
+### Dependencies: None
+### Description: Analyze core functionalities to identify potential edge cases.
+### Details:
+Focus on wallets, transactions, security, and API to list all possible edge cases.
+
+## 2. Create Test Cases for Identified Edge Cases [pending]
+### Dependencies: 14.1
+### Description: Develop detailed test cases for each identified edge case.
+### Details:
+Include scenarios like invalid wallet addresses, transaction limits, and security authentication edge cases.
+
+## 3. Implement Automated Tests Using Pytest [pending]
+### Dependencies: 14.2
+### Description: Write and automate tests using Pytest for each test case.
+### Details:
+Ensure tests are isolated and can run independently.
+
+## 4. Execute and Validate Test Results [pending]
+### Dependencies: None
+### Description: Run automated tests and validate results against expected outcomes.
+### Details:
+Document any issues or defects found during testing.
+
+## 5. Document and Refine Test Cases [pending]
+### Dependencies: 14.4
+### Description: Document each test case with expected outcomes and assumptions.
+### Details:
+Refine test cases based on test results and feedback.
+

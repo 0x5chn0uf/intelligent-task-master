@@ -1,0 +1,72 @@
+# Task ID: 111
+# Title: Enhance JWT Authentication Dependency with Pydantic Validation
+# Status: pending
+# Dependencies: None
+# Priority: medium
+# Description: Introduce strict Pydantic-based validation for JWT token claims to harden the JWT authentication dependency, ensuring the 'sub' claim is validated as a UUID and refining the 'get_current_user' dependency accordingly.
+# Details:
+1. Define a Pydantic model representing the JWT payload claims, including the 'sub' claim typed as UUID to enforce correct format and type validation.
+2. Integrate this Pydantic model into the JWT authentication flow, specifically within the 'get_current_user' dependency, to parse and validate the token payload at runtime.
+3. Use Pydantic's validation features to catch invalid token claims early, preventing issues such as string-vs-UUID mismatches.
+4. Refactor the JWT decoding and verification logic to leverage this model, ensuring that tokens are validated for signature, expiration, and claim correctness.
+5. Optionally, configure Pydantic model settings to optimize validation performance (e.g., validate_assignment).
+6. Update the authentication handler to raise clear validation errors when token claims do not conform to the expected schema.
+7. Ensure the implementation aligns with best practices for JWT validation and Pydantic usage, referencing libraries like jwt-pydantic for inspiration.
+8. Document the new validation approach and update any related authentication documentation.
+
+Example snippet for the Pydantic model:
+
+```python
+from pydantic import BaseModel, UUID4
+
+class JWTPayload(BaseModel):
+    sub: UUID4
+    exp: int
+    iat: int
+    # Add other claims as needed
+```
+
+This model will be used to parse and validate the JWT payload after decoding the token string.
+
+The 'get_current_user' dependency should decode the JWT, then instantiate this model with the payload to enforce type safety and validation.
+
+# Test Strategy:
+1. Unit test the Pydantic JWT payload model with valid and invalid payloads, verifying that invalid UUIDs in 'sub' raise validation errors.
+2. Test the 'get_current_user' dependency with JWT tokens containing valid and invalid claims, ensuring it correctly accepts valid tokens and rejects invalid ones.
+3. Simulate token decoding with malformed or tampered tokens to verify that validation and signature checks prevent unauthorized access.
+4. Perform integration tests on authentication endpoints to confirm that the new validation does not break existing flows and improves error handling.
+5. Verify that error messages are clear and informative when token validation fails.
+6. Conduct security testing to ensure that the stricter validation prevents previously encountered bugs related to claim type mismatches.
+7. Review logs and error reports during testing to confirm no unexpected exceptions occur due to the new validation logic.
+
+# Subtasks:
+## 1. Define Pydantic Model for JWT Payload Claims [pending]
+### Dependencies: None
+### Description: Create a Pydantic model representing the JWT payload claims, ensuring the 'sub' claim is typed as UUID4 to enforce strict format and type validation.
+### Details:
+Implement a Pydantic BaseModel subclass with fields for 'sub' as UUID4, 'exp', 'iat', and any other required claims. This model will serve as the schema for validating JWT payloads.
+
+## 2. Integrate Pydantic Model into JWT Authentication Flow [pending]
+### Dependencies: 111.1
+### Description: Modify the 'get_current_user' dependency to decode the JWT token and parse its payload using the defined Pydantic model for validation at runtime.
+### Details:
+Update the JWT decoding logic to instantiate the Pydantic model with the decoded payload, leveraging Pydantic's validation to enforce claim correctness and type safety.
+
+## 3. Refactor JWT Decoding and Verification Logic [pending]
+### Dependencies: 111.2
+### Description: Enhance the JWT decoding and verification process to include signature verification, expiration checks, and validation of claims using the Pydantic model.
+### Details:
+Ensure that the JWT token is verified for signature and expiration before instantiating the Pydantic model. Use the model to validate claims and raise clear errors on failure.
+
+## 4. Configure Pydantic Model Settings for Optimized Validation [pending]
+### Dependencies: 111.1
+### Description: Optionally adjust Pydantic model settings such as 'validate_assignment' to optimize validation performance and behavior during token processing.
+### Details:
+Review and apply Pydantic configuration options to improve validation efficiency and maintainability, ensuring the model behaves correctly during assignment and parsing.
+
+## 5. Update Authentication Handler and Documentation [pending]
+### Dependencies: 111.4
+### Description: Modify the authentication handler to raise clear validation errors when token claims do not conform to the schema, and update related documentation to reflect the new validation approach.
+### Details:
+Implement error handling that surfaces Pydantic validation errors clearly to the client. Document the new JWT validation process, including the Pydantic model usage and error scenarios.
+

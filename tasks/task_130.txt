@@ -1,0 +1,17 @@
+# Task ID: 130
+# Title: Integrate Real-time Data Updates
+# Status: pending
+# Dependencies: 127
+# Priority: high
+# Description: Subscribe to WebSocket endpoint and update portfolio metrics and charts live.
+# Details:
+1. Use native WebSocket API or socket.io-client@4.6.1 to connect to backend endpoint (wss://...).  
+2. Create WebSocketService singleton with reconnection logic and exponential backoff.  
+3. Expose React Context (PortfolioLiveContext) or Zustand store to provide live data slices.  
+4. In PerformanceChart and metrics components, subscribe to context/store and merge incoming updates.  
+5. Rate-limit updates client-side to max 10 FPS to avoid UI thrashing.
+
+# Test Strategy:
+- Mock WebSocket in Jest using ws@8.13.0: simulate message events and verify state updates.  
+- Integration tests: spin up a dev WebSocket server, assert UI metrics and chart re-render on data push.  
+- Simulate network drop and verify reconnection attempts.

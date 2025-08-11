@@ -1,0 +1,17 @@
+# Task ID: 131
+# Title: Enhance Preview Mode & Animation System
+# Status: pending
+# Dependencies: 127
+# Priority: medium
+# Description: Add explanatory tooltips for locked elements and implement scroll-triggered animations optimized for performance.
+# Details:
+1. Use tippy.js@6.3.7 to attach ARIA-compliant tooltips on blurred/locked UI elements; content sourced from design tokens.  
+2. Place upgrade CTA component in preview mode with context-aware messaging; ensure focus management and keyboard access.  
+3. Build useScrollAnimation hook leveraging IntersectionObserver to add CSS classes triggering CSS animations (transform, opacity).  
+4. Define CSS keyframes in tokens.css, optimize for hardware-accelerated properties.  
+5. Gracefully degrade animations on low-end devices by checking navigator.hardwareConcurrency <=4.
+
+# Test Strategy:
+- Jest + React Testing Library: test tooltip render, ARIA attributes, and CTA focus order.  
+- Cypress: scroll through page, verify animations trigger at correct thresholds.  
+- Lighthouse performance audit: ensure animations maintain 60fps and page load remains <2s.

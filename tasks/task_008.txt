@@ -1,0 +1,70 @@
+# Task ID: 8
+# Title: Develop Database Backup and Restore Script/Endpoint
+# Status: done
+# Dependencies: 5
+# Priority: medium
+# Description: Create a robust, secure, and automated mechanism to back up and restore the production PostgreSQL database. The solution must support ad-hoc manual backups/restores (via CLI script and admin-only API endpoints), automated daily backups with retention policy, integrity verification, structured audit logging, and future portability to cloud storage (S3) without major refactor.
+# Details:
+– Incorporate lessons from Task 4 (JWT-secured admin endpoints, structured logging) and Task 2 (safe Makefile shell targets).
+– Provide CLI, Celery-based automation, optional S3 storage stub, and rich audit trail.
+– See subtasks for deliverables.
+
+# Test Strategy:
+1. Unit test the backup & restore helpers by verifying that create_dump() produces a gzip-compressed backup with a valid SHA-256 hash and that restore_dump() properly restores the data.
+2. Validate the Local CLI Makefile targets (make db-backup and make db-restore) with safety guards using TDD and mocking subprocess.run.
+3. Verify the Celery task for backup creation is scheduled correctly (via crontab at 02:00 daily) and that the retention cleanup utility removes backups older than retention_days.
+4. Test the Optional S3 upload and encryption pipeline stub by verifying that the system correctly selects the pluggable storage adapter based on environment variables and simulates KMS encryption.
+5. Confirm that the Admin API endpoints (/admin/db/backup and /admin/db/restore) are protected by RBAC (Role.ADMIN), trigger background tasks, and handle file uploads appropriately.
+6. Ensure that structured logging and audit trails emit DB_BACKUP and DB_RESTORE events, including trace_id, user_id, and dump_hash, and integrate with the existing structlog setup.
+7. Conduct integration and end-to-end tests by spinning up an ephemeral PostgreSQL container in CI, creating dummy tables, running backup and restore operations, asserting data parity, and verifying endpoint authentication.
+8. Review the documentation and operational runbook to ensure clear instructions on usage, disaster recovery procedures, retention policies, and guidance for potential S3 migration.
+
+# Subtasks:
+## 1. Design Backup & Restore Helpers [done]
+### Dependencies: None
+### Description: Implement backend/app/utils/db_backup.py with create_dump() and restore_dump() functions using pg_dump/pg_restore. Include configuration via settings, gzip compression, and SHA-256 integrity hash generation.
+### Details:
+
+
+## 2. Local CLI Makefile Targets & Unit Tests [done]
+### Dependencies: 8.1
+### Description: Add Makefile targets (make db-backup and make db-restore) with safety guards and develop TDD unit tests that mock subprocess.run to simulate backup and restore operations.
+### Details:
+
+
+## 3. Celery Task, Scheduler & Retention Cleanup [done]
+### Dependencies: 8.1
+### Description: Create a Celery task (tasks.backups.create_backup()) for backup creation, schedule it via crontab (0 2 * * *), and implement a utility to clean up old backups based on a retention_days policy.
+### Details:
+
+
+## 4. Optional S3 Upload & Encryption Pipeline (Stub) [done]
+### Dependencies: 8.1
+### Description: Develop a pluggable storage adapter for S3 uploads, controlled via environment variables for bucket selection and include a placeholder for KMS encryption.
+### Details:
+
+
+## 5. Admin API Endpoints & RBAC Guard [done]
+### Dependencies: 8.1, 8.4
+### Description: Implement admin-only API endpoints (POST /admin/db/backup and /admin/db/restore) protected by Role.ADMIN. Endpoints should trigger background tasks and support UploadFile for file operations.
+### Details:
+
+
+## 6. Structured Logging, Audit Trail & Alerting Hooks [done]
+### Dependencies: 8.5
+### Description: Enhance logging by emitting DB_BACKUP and DB_RESTORE events with trace_id, user_id, and dump_hash. Integrate with the existing structlog setup and add alerting hooks for failed operations.
+### Details:
+
+
+## 7. Integration & End-to-End Tests with Ephemeral Postgres [done]
+### Dependencies: 8.1, 8.2, 8.5, 8.6
+### Description: Set up integration tests using an ephemeral PostgreSQL container in CI. Create a dummy table, run backup and restore processes, assert data parity, and test endpoint authentication.
+### Details:
+
+
+## 8. Documentation & Operational Runbook [done]
+### Dependencies: 8.1, 8.2, 8.4, 8.5, 8.6, 8.7
+### Description: Produce comprehensive documentation (docs/admin_db.md) covering usage instructions, disaster-recovery procedures, retention policy guidelines, and a guide for potential S3 migration.
+### Details:
+
+

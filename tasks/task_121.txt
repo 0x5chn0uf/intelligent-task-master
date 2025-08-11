@@ -1,0 +1,25 @@
+# Task ID: 121
+# Title: Setup Authentication State Management and Protected Routes
+# Status: done
+# Dependencies: None
+# Priority: high
+# Description: Implement core frontend-backend integration for authentication, including Redux-based auth state management, protected route HOCs, and secure token storage with httpOnly cookies. Also, set up API client integration for authentication headers, token refresh, and error handling.
+# Details:
+Develop a Higher Order Component (HOC) to wrap protected routes using React Router. Configure Redux store to maintain auth state. Implement token refresh logic and secure token storage using httpOnly cookies. Set up an API client (using Axios or Fetch) with request/response interceptors for adding authentication headers and error handling. Use pseudo-code:
+
+// Pseudo-code:
+function withAuth(Component) {
+  return function AuthComponent(props) {
+    const auth = useSelector(state => state.auth);
+    if (!auth.isAuthenticated) {
+      return <Redirect to='/auth/login' />;
+    }
+    return <Component {...props} />;
+  };
+}
+
+// Redux slice for authentication with actions: login, logout, tokenRefresh.
+
+
+# Test Strategy:
+Unit test the HOC by simulating authenticated and unauthenticated states. Validate Redux store updates on login/logout events. Test API client interceptors by mocking HTTP responses and ensuring header modifications and error retries work correctly.

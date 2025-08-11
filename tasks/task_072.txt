@@ -1,0 +1,43 @@
+# Task ID: 72
+# Title: Develop Portfolio Summary Card
+# Status: pending
+# Dependencies: None
+# Priority: medium
+# Description: Implement the Portfolio Summary Card component with mock data
+# Details:
+
+
+# Test Strategy:
+
+
+# Subtasks:
+## 1. Design Card Layout [pending]
+### Dependencies: None
+### Description: Create a visually appealing card layout with header, content, and footer sections.
+### Details:
+Use a design tool (e.g., Figma, Sketch, Adobe XD) to draft the card structure, including background, header, content area, and footer[1][2][5].
+
+## 2. Define Card Content Structure [pending]
+### Dependencies: 72.1
+### Description: Specify the data fields and visual elements to be included in the card.
+### Details:
+Identify required elements such as title, summary, image, status indicators, and call-to-action buttons[2][3][5].
+
+## 3. Prepare Mock Data [pending]
+### Dependencies: 72.2
+### Description: Generate or collect mock data for the Portfolio Summary Card.
+### Details:
+Create sample data for all defined fields to be displayed in the card.
+
+## 4. Implement Card Component [pending]
+### Dependencies: 72.2
+### Description: Develop the Portfolio Summary Card component using the defined layout and mock data.
+### Details:
+Code the card component in the chosen framework, ensuring it displays all specified content and actions[1][2][3].
+
+## 5. Test and Refine Card [pending]
+### Dependencies: 72.4
+### Description: Conduct user testing and refine the card based on feedback.
+### Details:
+Gather user feedback, check for accessibility, and iterate on design and functionality.
+

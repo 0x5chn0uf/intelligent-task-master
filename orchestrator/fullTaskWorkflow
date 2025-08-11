@@ -1,0 +1,112 @@
+#!/bin/bash
+"""
+TaskMaster Orchestrator - /fullTaskWorkflow Replacement
+
+This script replaces the problematic /fullTaskWorkflow command with the new
+reliable, resumable, auto-verifying orchestrator.
+
+IMPORTANT: This ensures you can depend entirely on the workflow files as
+the single source of truth, with every step backed by verifiable evidence.
+"""
+
+# ANSI color codes
+GREEN='\033[0;32m'
+BLUE='\033[0;34m'
+YELLOW='\033[0;33m'
+RED='\033[0;31m'
+NC='\033[0m'
+
+echo -e "${BLUE}🚀 TaskMaster Hybrid Orchestrator${NC}"
+echo -e "${BLUE}Replacing /fullTaskWorkflow with reliable, auto-verified execution${NC}"
+echo ""
+
+# Parse arguments (basic argument forwarding)
+TASK_ID=""
+RESUME_FROM=""
+VERBOSE=""
+DRY_RUN=""
+PLAN_ONLY=""
+
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --task-id)
+            TASK_ID="$2"
+            shift 2
+            ;;
+        --resume-from)
+            RESUME_FROM="$2"
+            shift 2
+            ;;
+        --verbose)
+            VERBOSE="--verbose"
+            shift
+            ;;
+        --dry-run)
+            DRY_RUN="--dry-run"
+            shift
+            ;;
+        --plan-only)
+            PLAN_ONLY="--plan-only"
+            shift
+            ;;
+        -h|--help)
+            echo "TaskMaster Orchestrator - Reliable, Resumable, Auto-Verified Workflows"
+            echo ""
+            echo "This replaces /fullTaskWorkflow with:"
+            echo "  ✅ Auto-verification through git commits and test results"
+            echo "  ✅ Resumable execution from any step"
+            echo "  ✅ TaskMaster integration for state management"
+            echo "  ✅ Trustworthy workflow logs as single source of truth"
+            echo ""
+            echo "Usage:"
+            echo "  $0 --task-id <ID>                 # Execute complete workflow"
+            echo "  $0 --task-id <ID> --resume-from <STEP>  # Resume from specific step"
+            echo "  $0 --task-id <ID> --plan-only    # Show workflow plan"
+            echo "  $0 --task-id <ID> --dry-run      # Show what would be executed"
+            echo ""
+            echo "Examples:"
+            echo "  $0 --task-id 61"
+            echo "  $0 --task-id 61 --resume-from 61.3"
+            echo "  $0 --task-id 61 --plan-only --verbose"
+            echo ""
+            exit 0
+            ;;
+        *)
+            echo -e "${RED}Unknown option: $1${NC}"
+            echo -e "Use --help for usage information"
+            exit 1
+            ;;
+    esac
+done
+
+if [ -z "$TASK_ID" ]; then
+    echo -e "${RED}Error: --task-id is required${NC}"
+    echo -e "Usage: $0 --task-id <ID>"
+    exit 1
+fi
+
+# Build the orchestrator command
+ORCHESTRATOR_CMD="python .taskmaster/orchestrator/orchestrate.py --task-id $TASK_ID"
+
+if [ ! -z "$RESUME_FROM" ]; then
+    ORCHESTRATOR_CMD="$ORCHESTRATOR_CMD --resume-from $RESUME_FROM"
+fi
+
+if [ ! -z "$VERBOSE" ]; then
+    ORCHESTRATOR_CMD="$ORCHESTRATOR_CMD $VERBOSE"
+fi
+
+if [ ! -z "$DRY_RUN" ]; then
+    ORCHESTRATOR_CMD="$ORCHESTRATOR_CMD $DRY_RUN"
+fi
+
+if [ ! -z "$PLAN_ONLY" ]; then
+    ORCHESTRATOR_CMD="$ORCHESTRATOR_CMD $PLAN_ONLY"
+fi
+
+# Show what we're executing
+echo -e "${GREEN}Executing: $ORCHESTRATOR_CMD${NC}"
+echo ""
+
+# Execute the orchestrator
+exec $ORCHESTRATOR_CMD

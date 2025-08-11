@@ -1,0 +1,89 @@
+# Task ID: 17
+# Title: Develop DeFi Tracker API (Backend)
+# Status: done
+# Dependencies: 2, 12, 13
+# Priority: high
+# Description: Create the backend API for the DeFi Tracker using FastAPI, integrating with Aave, Compound, and Radiant protocols, and implementing data storage, aggregate calculations, and security measures.
+# Details:
+To develop the DeFi Tracker API, start by setting up FastAPI as the backend framework. Implement endpoints to interact with DeFi protocols like Aave, Compound, and Radiant. Use their respective APIs to fetch data on collateral, borrowings, health scores, and staked positions. Implement logic to calculate aggregate metrics such as total value locked (TVL), average percentage yield (APY), and performance timelines. Ensure data is stored efficiently using a relational database like PostgreSQL, and implement caching strategies to enhance performance. Incorporate security measures such as authentication, rate limiting, and data validation to protect the API. Additionally, ensure the API is well-documented using OpenAPI/Swagger and integrated into the CI/CD pipeline for automated testing and deployment.
+
+# Test Strategy:
+1. Set up unit tests for each API endpoint to ensure correct data retrieval and processing from Aave, Compound, and Radiant.
+2. Implement integration tests to verify the interaction between the API and the database, ensuring data is stored and retrieved correctly.
+3. Conduct performance testing to ensure the API can handle a high volume of requests and data processing efficiently.
+4. Perform security testing to validate authentication mechanisms, rate limiting, and data validation.
+5. Use automated tools to verify the API documentation is accurate and up-to-date with the implemented endpoints.
+
+# Subtasks:
+## 1. Set Up Backend Framework & Domain Structure [done]
+### Dependencies: None
+### Description: 
+### Details:
+
+
+## 2. Implement Aave Protocol Adapter [done]
+### Dependencies: 17.1
+### Description: 
+### Details:
+
+
+## 3. Implement Compound Protocol Adapter [done]
+### Dependencies: 17.1
+### Description: 
+### Details:
+
+
+## 4. Implement Radiant Protocol Adapter [done]
+### Dependencies: 17.1
+### Description: 
+### Details:
+
+
+## 5. Implement Data Models and Database Migrations [done]
+### Dependencies: 17.1
+### Description: 
+### Details:
+
+
+## 6. Implement Repository for Data Persistence [done]
+### Dependencies: 17.5
+### Description: 
+### Details:
+
+
+## 7. Implement Aggregator Service & Calculation Logic [done]
+### Dependencies: 17.2, 17.3, 17.4, 17.6
+### Description: 
+### Details:
+
+
+## 8. Implement Caching Layer for Performance [done]
+### Dependencies: 17.7
+### Description: 
+### Details:
+
+
+## 9. Implement Security Measures (Auth & Rate Limiting) [done]
+### Dependencies: 17.1
+### Description: 
+### Details:
+
+
+## 10. Implement API Endpoints [done]
+### Dependencies: 17.7, 17.9
+### Description: 
+### Details:
+
+
+## 11. Write Comprehensive Tests [done]
+### Dependencies: 17.10
+### Description: 
+### Details:
+
+
+## 12. Document API and Integrate with CI/CD [done]
+### Dependencies: 17.11
+### Description: 
+### Details:
+
+

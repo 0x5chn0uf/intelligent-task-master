@@ -1,0 +1,11 @@
+# Task ID: 132
+# Title: Establish Repository Interfaces for Data Access Layer
+# Status: pending
+# Dependencies: 2, 43
+# Priority: high
+# Description: Establish Repository Interfaces for the Data-Access Layer only, and provide guidance for selectively introducing interfaces to other adapters when beneficial.
+# Details:
+Design interface definitions for each repository in `app/domain/interfaces/repositories.py`. Refactor concrete repositories to inherit their respective interface. Update dependency-injection bindings to register interfaces → concrete implementations. Adjust tests (including updates to `tests/shared/fixtures/di_container.py`, `test_di_container.py`, and any affected unit/integration tests) to mock interfaces instead of concrete classes. Document in a short README section (or docstring) the criteria for deciding when to create interfaces for service/adapter classes (e.g., e-mail, OAuth, file-upload, background tasks) as future candidates if interface abstraction proves valuable. NO changes required for domain models, utilities, or use-case classes at this stage.
+
+# Test Strategy:
+Verify that all repository interfaces are correctly defined with complete type hints and documentation. Confirm that every repository implementation inherits from its corresponding interface and passes the added contract validation (whether static type checking or runtime checks). Run the full test suite, including updated tests in `test_di_container.py` and any other affected tests, to ensure that mocks are applied correctly and dependency injection resolves the interface types as expected.

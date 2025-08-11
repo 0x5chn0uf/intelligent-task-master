@@ -1,0 +1,68 @@
+# Task ID: 50
+# Title: Refactor Infrastructure and Root-Level Helpers from Module-Level Singletons to Explicit Class Instances
+# Status: pending
+# Dependencies: 38, 47
+# Priority: high
+# Description: Convert infrastructure in app/core and all root-level helpers (di.py, celery_app.py, main.py) from module-level singletons to explicit class instances, following the established pattern for stores and use cases to improve dependency injection, testability, and maintainability.
+# Details:
+This task involves a major architectural refactoring to eliminate global state and make dependencies explicit. The implementation steps are as follows:
+
+1. **Audit and Identify Module-Level Singletons:** Review app/core and root-level helper modules (di.py, celery_app.py, main.py) to identify all module-level singletons, global variables, and functions that act as implicit singletons.
+2. **Design Class-Based Instances:** For each identified singleton, design a class-based instance that encapsulates the same functionality. Use dependency injection to pass required dependencies into the constructor, following the pattern established for stores and use cases.
+3. **Refactor Initialization Logic:** Move initialization logic from module-level code into class constructors or factory methods. Ensure that all configuration and setup is handled within the class, not at module import time.
+4. **Update Dependencies:** Modify all code that imports or uses the old module-level singletons to instead instantiate or receive the new class-based instances via dependency injection.
+5. **Ensure Thread Safety and Singleton Behavior (if needed):** If true singleton behavior is required (only one instance per process), implement it explicitly using class-level instance tracking or a factory pattern, rather than relying on module imports[3][4].
+6. **Update Documentation:** Update documentation and comments to reflect the new architecture and usage patterns.
+
+**Example:**
+```python
+# Old: module-level singleton
+db = Database()
+
+# New: explicit class instance, injected where needed
+class DatabaseService:
+    def __init__(self, config):
+        self.config = config
+        self.db = Database(config)
+
+# Usage: inject DatabaseService where needed
+```
+
+# Test Strategy:
+1. **Unit Tests:** Write unit tests for each new class-based instance, verifying that dependencies are injected correctly and that the class behaves as expected.
+2. **Integration Tests:** Update integration tests to use the new class-based instances, ensuring that all dependent code continues to function as before.
+3. **Dependency Injection Verification:** Verify that all dependencies are explicitly injected and that no global state is accessed directly.
+4. **Singleton Behavior Verification (if applicable):** If singleton behavior is required, write tests to ensure that only one instance is created and shared as intended.
+5. **Regression Testing:** Run existing end-to-end and acceptance tests to ensure no regressions in application behavior.
+
+# Subtasks:
+## 1. Implement Thread Safety Mechanisms for Manager Instances [pending]
+### Dependencies: None
+### Description: Ensure thread safety for all manager instances that require it, using explicit class-level instance tracking or factory patterns.
+### Details:
+Review manager classes for thread safety requirements. Implement thread-safe singleton patterns using class-level instance tracking or factory methods. Validate that concurrent access does not cause race conditions.
+
+## 2. Create Comprehensive Documentation for New Architecture [pending]
+### Dependencies: None
+### Description: Document the new class-based dependency injection architecture, including usage patterns, initialization, and thread safety considerations.
+### Details:
+Write and update documentation for all refactored modules and classes. Include examples, migration notes, and best practices for future developers.
+
+## 3. Validate Absence of Global State in Codebase [pending]
+### Dependencies: 50.1
+### Description: Perform a thorough audit to ensure no global state remains in the codebase after refactoring.
+### Details:
+Review all modules and root-level helpers for remaining global variables or module-level singletons. Use static analysis tools and manual code review.
+
+## 4. Perform Comprehensive Regression Testing [pending]
+### Dependencies: 50.1
+### Description: Execute regression tests to ensure existing functionality is preserved after architectural changes.
+### Details:
+Run all existing unit, integration, and end-to-end tests. Add new tests for thread safety and dependency injection scenarios.
+
+## 5. Create Migration Guides and Establish Best Practices [pending]
+### Dependencies: 50.2
+### Description: Develop migration guides and establish best practices for maintaining the new class-based dependency injection pattern.
+### Details:
+Write step-by-step migration guides for future developers. Document best practices for dependency injection, thread safety, and maintainability.
+

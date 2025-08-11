@@ -1,0 +1,43 @@
+# Task ID: 99
+# Title: Introduce Deterministic Seed Option for Cypress Tests
+# Status: pending
+# Dependencies: 40, 41
+# Priority: medium
+# Description: Implement a deterministic seed option for Cypress tests by configuring the `--env CYPRESS_SEED` support, creating a helper to set `cy.seed()` before tests, and updating the CI pipeline and documentation.
+# Details:
+1. **Configure Environment Variable**: Add support for the `--env CYPRESS_SEED` option in the Cypress configuration file (`cypress.config.js` or `cypress.config.ts`) to allow users to specify a seed value when running tests. 2. **Implement `cy.seed()` Helper**: Create a custom Cypress command (`cy.seed()`) that sets the seed value for tests. This can be done by adding a new command in `cypress/support/commands.js`. 3. **Update CI Pipeline**: Modify the CI pipeline (e.g., GitHub Actions) to include the `--env CYPRESS_SEED` option when running Cypress tests. This ensures that tests are deterministic across different environments. 4. **Update Documentation**: Document the usage of the `--env CYPRESS_SEED` option and the `cy.seed()` command in the project's testing documentation.
+
+# Test Strategy:
+1. Run Cypress tests with different seed values to verify that the tests behave deterministically. 2. Check the CI pipeline logs to ensure that the `--env CYPRESS_SEED` option is correctly applied. 3. Review documentation to confirm that instructions for using the deterministic seed option are clear and accurate.
+
+# Subtasks:
+## 1. Add CYPRESS_SEED Environment Variable Support [pending]
+### Dependencies: None
+### Description: Configure Cypress to accept a seed value via the `--env CYPRESS_SEED` option in the configuration file.
+### Details:
+Update `cypress.config.js` or `cypress.config.ts` to process the `CYPRESS_SEED` environment variable, making it available to tests.
+
+## 2. Implement Custom cy.seed() Command [pending]
+### Dependencies: 99.1
+### Description: Create a custom Cypress command to set the seed value for deterministic test data generation.
+### Details:
+Add a new command in `cypress/support/commands.js` that uses the seed value from the environment to initialize deterministic data generation for tests.
+
+## 3. Update Test Suites to Use cy.seed() [pending]
+### Dependencies: 99.2
+### Description: Modify existing test suites to use the new `cy.seed()` command for deterministic data setup.
+### Details:
+Update `beforeEach` or `before` hooks in test files to call `cy.seed()` with the appropriate seed value, ensuring deterministic test data for each run.
+
+## 4. Update CI Pipeline for Deterministic Testing [pending]
+### Dependencies: 99.1
+### Description: Modify the CI pipeline to pass the `--env CYPRESS_SEED` option when running Cypress tests.
+### Details:
+Edit the CI configuration (e.g., GitHub Actions workflow) to include `--env CYPRESS_SEED=value` in the Cypress test command, ensuring deterministic test execution in CI.
+
+## 5. Document Seed Option and cy.seed() Usage [pending]
+### Dependencies: 99.2, 99.4
+### Description: Update project documentation to explain how to use the seed option and the `cy.seed()` command.
+### Details:
+Add a section to the testing documentation detailing how to set the seed, use the `cy.seed()` command, and configure the CI pipeline for deterministic testing.
+

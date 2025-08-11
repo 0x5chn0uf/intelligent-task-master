@@ -1,0 +1,43 @@
+# Task ID: 28
+# Title: Add Task Status API Endpoint for Celery Tasks
+# Status: pending
+# Dependencies: 13, 26
+# Priority: medium
+# Description: Develop an API endpoint to retrieve the status or result of a specific Celery task using its task_id, enabling users and admins to monitor background job progress.
+# Details:
+To implement the task status API endpoint, use FastAPI to create a new endpoint that accepts a task_id as a parameter. This endpoint should interface with Celery's backend to fetch the current status and result of the specified task. Ensure that the endpoint returns a JSON response containing the task state (e.g., PENDING, STARTED, SUCCESS, FAILURE) and any result or error message associated with the task. Additionally, update the API documentation to include this new endpoint, detailing its usage, parameters, and response format. Consider implementing authentication to restrict access to authorized users only. Use Celery's built-in functions like `AsyncResult` to query task status efficiently.
+
+# Test Strategy:
+1. Write unit tests to mock Celery's backend and verify that the endpoint correctly retrieves and returns task status and results.\n2. Perform integration testing by running actual Celery tasks and querying their status through the API endpoint, ensuring accurate and timely responses.\n3. Validate the API documentation by generating it using Swagger/OpenAPI and confirming that it accurately reflects the endpoint's functionality and usage.\n4. Test authentication mechanisms to ensure that only authorized users can access the endpoint.
+
+# Subtasks:
+## 1. Endpoint Design [pending]
+### Dependencies: None
+### Description: Design a modular and well-defined task status endpoint.
+### Details:
+Ensure the endpoint is flexible and scalable for future integrations.
+
+## 2. Celery Integration [pending]
+### Dependencies: 28.1
+### Description: Integrate Celery for asynchronous task processing.
+### Details:
+Use Celery best practices such as multiple queues and priority workers.
+
+## 3. Authentication Setup [pending]
+### Dependencies: 28.1
+### Description: Implement secure authentication for the endpoint.
+### Details:
+Use standard authentication protocols to ensure data security.
+
+## 4. Documentation Creation [pending]
+### Dependencies: 28.2
+### Description: Create comprehensive documentation for the endpoint and Celery integration.
+### Details:
+Include setup instructions, API documentation, and troubleshooting guides.
+
+## 5. Testing and Validation [pending]
+### Dependencies: 28.4
+### Description: Perform thorough testing and validation of the endpoint and Celery integration.
+### Details:
+Use test-driven development to ensure reliability and performance.
+

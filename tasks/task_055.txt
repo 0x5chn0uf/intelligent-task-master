@@ -1,0 +1,66 @@
+# Task ID: 55
+# Title: Database Migration from SQLite to PostgreSQL for Production Environments
+# Status: done
+# Dependencies: 8, 43
+# Priority: high
+# Description: Create a comprehensive guide for migrating databases from SQLite to PostgreSQL, including step-by-step procedures, data validation, rollback plans, and integration with Alembic workflow.
+# Details:
+### Step-by-Step Migration Procedures
+1. **Schema Recreation**: Use tools like `pgloader` to automatically recreate the SQLite schema in PostgreSQL. Alternatively, manually create tables, indexes, and constraints using SQL commands if the schema is simple or needs redesign.
+2. **Data Migration**: Use `pgloader` to migrate data from SQLite to PostgreSQL. Ensure that the data types and constraints are compatible between the two databases.
+3. **Data Validation**: Implement checks to ensure data integrity and consistency post-migration. This includes verifying data types, constraints, and relationships.
+4. **Rollback Plan**: Develop a plan to revert changes in case of migration failures. This involves maintaining backups of both SQLite and PostgreSQL databases.
+5. **Integration with Alembic Workflow**: Update Alembic scripts to accommodate the new PostgreSQL schema. Ensure that future migrations are compatible with both SQLite and PostgreSQL until the transition is complete.
+
+### Environment-Specific Configurations
+- **Development Environment**: Use Docker Compose to manage PostgreSQL and other services. Ensure environment variables are updated to point to the new database.
+- **Production Environment**: Plan for downtime during migration. Use environment variables to switch between SQLite and PostgreSQL seamlessly.
+
+### Docker Compose Service Transitions
+1. Update Docker Compose files to include PostgreSQL services.
+2. Configure environment variables in Docker Compose to use PostgreSQL instead of SQLite.
+
+### Test Strategy
+1. **Unit Tests**: Run unit tests against both SQLite and PostgreSQL to ensure functionality remains consistent.
+2. **Integration Tests**: Perform integration tests to verify that data migration and schema changes do not affect application behavior.
+3. **Staging Environment Tests**: Test the migration process in a staging environment before deploying to production.
+
+### Dependencies
+This task depends on having a stable development environment setup (Task 43) and a database backup and restore system in place (Task 8).
+
+# Test Strategy:
+1. **Unit Tests**: Run unit tests against both SQLite and PostgreSQL to ensure functionality remains consistent.
+2. **Integration Tests**: Perform integration tests to verify that data migration and schema changes do not affect application behavior.
+3. **Staging Environment Tests**: Test the migration process in a staging environment before deploying to production.
+
+# Subtasks:
+## 1. Schema Recreation [done]
+### Dependencies: None
+### Description: Recreate the SQLite schema in PostgreSQL using tools like `pgloader` or manual SQL commands.
+### Details:
+Use automated tools for complex schemas or manual creation for simple ones.
+
+## 2. Data Migration [done]
+### Dependencies: 55.1
+### Description: Migrate data from SQLite to PostgreSQL ensuring data type and constraint compatibility.
+### Details:
+Utilize `pgloader` for efficient data transfer.
+
+## 3. Data Validation [done]
+### Dependencies: 55.2
+### Description: Implement checks for data integrity and consistency post-migration.
+### Details:
+Verify data types, constraints, and relationships.
+
+## 4. Rollback Plan Development [done]
+### Dependencies: None
+### Description: Create a plan to revert changes in case of migration failures.
+### Details:
+Maintain backups of both SQLite and PostgreSQL databases.
+
+## 5. Integration with Alembic Workflow [done]
+### Dependencies: 55.4
+### Description: Update Alembic scripts to accommodate the new PostgreSQL schema.
+### Details:
+Ensure future migrations are compatible with both databases.
+

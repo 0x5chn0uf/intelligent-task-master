@@ -1,0 +1,64 @@
+# Task ID: 61
+# Title: Enhance /defi/timeline API for Date-Range Queries and Frontend Integration
+# Status: pending
+# Dependencies: 17, 18
+# Priority: high
+# Description: Modify the /defi/timeline API to support arbitrary date-range queries and integrate a frontend date-range picker.
+# Details:
+To enhance the /defi/timeline API, start by updating the backend to accept start and end date parameters. Modify the data aggregation logic to filter data based on these date ranges. Ensure the API can handle edge cases such as invalid dates or ranges that exceed available data. On the frontend, integrate a date-range picker component, ensuring it is intuitive and responsive. Update the frontend logic to pass the selected date range to the API and display the results accordingly. Coordinate with the frontend team to ensure seamless integration and user experience.
+
+# Test Strategy:
+1. **Backend Testing**: Write unit tests for the API to ensure it correctly handles various date ranges, including edge cases like invalid dates or empty ranges. Verify that the data returned matches the specified date range.
+2. **Frontend Testing**: Test the date-range picker component for usability and responsiveness. Ensure it correctly updates the API call with the selected date range.
+3. **Integration Testing**: Perform end-to-end tests to verify that the frontend and backend communicate correctly, and the data displayed matches the selected date range.
+4. **User Acceptance Testing**: Conduct user testing sessions to gather feedback on the date-range selection process and make necessary adjustments.
+
+# Subtasks:
+## 1. Update Backend API to Accept Date Parameters [pending]
+### Dependencies: None
+### Description: Modify the /defi/timeline API to accept start and end date parameters.
+### Details:
+Ensure the API can parse and validate date inputs.
+
+## 2. Implement Date-Range Filtering Logic [pending]
+### Dependencies: 61.1
+### Description: Modify data aggregation logic to filter data based on the provided date ranges.
+### Details:
+Handle edge cases such as invalid dates or ranges exceeding available data.
+
+## 3. Integrate Frontend Date-Range Picker Component [pending]
+### Dependencies: None
+### Description: Add a date-range picker component to the frontend.
+### Details:
+Ensure the component is intuitive and responsive.
+
+## 4. Update Frontend Logic for Date Range Handling [pending]
+### Dependencies: None
+### Description: Modify frontend logic to pass selected date ranges to the API.
+### Details:
+Handle API responses and display results accordingly.
+
+## 5. Coordinate with Frontend Team for Seamless Integration [pending]
+### Dependencies: 61.4
+### Description: Work with the frontend team to ensure a seamless user experience.
+### Details:
+Align backend and frontend functionalities.
+
+## 6. Develop Error Handling for Invalid Date Inputs [pending]
+### Dependencies: 61.2
+### Description: Implement robust error handling for invalid date inputs or ranges.
+### Details:
+Provide clear error messages for users.
+
+## 7. Conduct Performance Optimization [pending]
+### Dependencies: 61.2, 61.6
+### Description: Optimize API performance for handling date-range queries.
+### Details:
+Ensure efficient data retrieval and processing.
+
+## 8. Deploy and Monitor API Updates [pending]
+### Dependencies: 61.5, 61.7
+### Description: Deploy the updated API and monitor its performance.
+### Details:
+Monitor user feedback and API logs for issues.
+

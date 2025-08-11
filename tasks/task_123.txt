@@ -1,0 +1,18 @@
+# Task ID: 123
+# Title: Implement Email Verification Workflow
+# Status: done
+# Dependencies: 121
+# Priority: medium
+# Description: Create a comprehensive email verification mechanism that sends verification emails on registration, includes a resend option, and manages account status with a grace period for unverified accounts.
+# Details:
+Develop the email verification page and integrate with the backend service for sending verification tokens. Implement logic in the frontend to handle the grace period and display account status indicators. Pseudo-code:
+
+// Pseudo-code:
+function verifyEmail(token) {
+  return api.post('/auth/verify-email', { token });
+}
+
+Integrate a resend email feature with appropriate rate limiting. Ensure the UI provides clear feedback on verification status.
+
+# Test Strategy:
+Test email verification by simulating account registration flows. Validate the token processing and resend functionality using mock API responses. Use UI tests to ensure correct display of account status indicators.

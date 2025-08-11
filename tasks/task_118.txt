@@ -1,0 +1,43 @@
+# Task ID: 118
+# Title: Create Example & Template Fixtures Documentation
+# Status: done
+# Dependencies: 115
+# Priority: medium
+# Description: Provide clear examples and templates for common test patterns, aiding developers in writing new tests using the updated fixture system.
+# Details:
+Develop a documentation section that includes example fixture implementations for API endpoints, database interactions, and integration tests. Create template code snippets and sample test files that demonstrate proper fixture usage and extension.
+
+# Test Strategy:
+Conduct a review session with developers to gather feedback on the clarity and usefulness of the examples. Test by having a new developer write a feature test using the provided templates.
+
+# Subtasks:
+## 1. Research and Define Common Test Patterns for Fixtures [done]
+### Dependencies: None
+### Description: Identify and document common test patterns involving fixtures for API endpoints, database interactions, and integration tests to guide example creation.
+### Details:
+Gather information on typical fixture usage scenarios, including API parameter fixtures, database seed data, and integration test setups, to ensure comprehensive coverage in examples.
+
+## 2. Develop Example Fixture Implementations for API Endpoints [done]
+### Dependencies: 118.1
+### Description: Create clear, practical example fixtures demonstrating how to use the updated fixture system for API endpoint testing.
+### Details:
+Implement example fixtures such as parameterized API endpoint fixtures (e.g., vehicleId fixture) that show how to configure and use fixtures at different test levels (test case, suite, plan).
+
+## 3. Create Example Fixture Implementations for Database Interactions [done]
+### Dependencies: 118.1
+### Description: Develop example fixtures that illustrate how to manage database state and seed data for testing purposes using the updated fixture system.
+### Details:
+Provide sample fixture code snippets and test files that demonstrate setting up and using database fixtures to ensure consistent test data and isolation.
+
+## 4. Develop Example Fixture Implementations for Integration Tests [done]
+### Dependencies: 118.1
+### Description: Produce example fixtures and templates that show how to use fixtures effectively in integration testing scenarios.
+### Details:
+Include sample integration test files and fixture usage patterns that combine API and database fixtures to simulate real-world workflows.
+
+## 5. Compile Template Code Snippets and Documentation Section [done]
+### Dependencies: 118.2, 118.4
+### Description: Assemble all example fixtures and templates into a well-structured documentation section to aid developers in writing new tests with the updated fixture system.
+### Details:
+Create a documentation section that includes template code snippets, sample test files, and explanatory text to guide developers on proper fixture usage and extension.
+

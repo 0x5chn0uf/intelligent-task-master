@@ -1,0 +1,43 @@
+# Task ID: 115
+# Title: Design Fixture Architecture
+# Status: done
+# Dependencies: 114
+# Priority: high
+# Description: Develop a robust and modular fixture system architecture that defines layered scopes (session, module, function) and reusable base fixtures.
+# Details:
+Draft a design document outlining the layered fixture structure. Define base fixtures for database setup/teardown with transactional rollbacks, test client initialization (FastAPI/TestClient), user/session/authentication objects, and mocked external services using unittest.mock. Ensure the design supports composability and easy override in specific tests.
+
+# Test Strategy:
+Review the design with peers and verify that all required test domains and scopes are covered. Create a checklist to validate that each fixture type is prepared for reuse and extension.
+
+# Subtasks:
+## 1. Define Layered Fixture Structure [done]
+### Dependencies: None
+### Description: Outline the architecture of the fixture system with session, module, and function scopes.
+### Details:
+Draft a design document detailing the layered structure and how fixtures will be organized across different scopes.
+
+## 2. Develop Base Fixtures for Database Setup [done]
+### Dependencies: 115.1
+### Description: Create fixtures for database setup and teardown with transactional rollbacks.
+### Details:
+Implement fixtures that handle database connections and ensure transactional rollbacks for test isolation.
+
+## 3. Implement Test Client Initialization Fixtures [done]
+### Dependencies: 115.1
+### Description: Design fixtures for initializing FastAPI/TestClient instances.
+### Details:
+Create reusable fixtures for setting up and tearing down FastAPI test clients.
+
+## 4. Create Fixtures for User/Session/Auth Objects [done]
+### Dependencies: 115.1
+### Description: Develop fixtures for user, session, and authentication objects.
+### Details:
+Implement fixtures that provide mock or real user, session, and authentication data for tests.
+
+## 5. Integrate Mocked External Services [done]
+### Dependencies: 115.1
+### Description: Use unittest.mock to create fixtures for mocked external services.
+### Details:
+Implement fixtures that mock external services to ensure tests are isolated and reliable.
+

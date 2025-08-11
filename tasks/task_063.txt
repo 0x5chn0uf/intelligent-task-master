@@ -1,0 +1,60 @@
+# Task ID: 63
+# Title: Automate Lighthouse-CI Screenshot Generation for Performance Timeline README
+# Status: pending
+# Dependencies: 5, 60
+# Priority: low
+# Description: Set up a GitHub Action workflow to automate Lighthouse CI runs against deployed previews, export performance timeline screenshots, and update the README asset or upload as an artifact.
+# Details:
+To automate the Lighthouse-CI screenshot generation, create a GitHub Action workflow that triggers on pull requests and pushes to the main branch. Configure the workflow to deploy a preview of the application, then run Lighthouse CI against this preview. Use the Lighthouse CI CLI to generate a performance timeline screenshot. Store this screenshot as an artifact in the GitHub Action or directly update the README asset if applicable. Ensure the workflow includes steps to handle authentication and permissions for accessing the deployed preview and updating the README. Document the workflow process and provide instructions for maintaining and troubleshooting the setup.
+<info added on 2025-06-15T10:56:01.630Z>
+- Insert new subtask after 'Run Lighthouse CI': 'Stage UI with Playwright and Capture Deterministic Screenshot'. 
+
+- Modify existing screenshot subtask to reference Playwright capture. Ensure the workflow installs both Playwright and Lighthouse, starts the preview, uses a Playwright script to set the desired state on the Performance Timeline, and then hands over the Chromium instance to Lighthouse for audits. Attach the captured screenshot as an artifact. Include caching of Playwright browsers in GitHub Actions to improve execution speed.
+</info added on 2025-06-15T10:56:01.630Z>
+
+# Test Strategy:
+1. Verify that the GitHub Action workflow triggers correctly on pull requests and pushes to the main branch. 2. Ensure that the deployed preview is accessible and Lighthouse CI runs successfully against it. 3. Check that the performance timeline screenshot is generated and stored as an artifact or updated in the README. 4. Test the workflow with different scenarios, such as failed Lighthouse runs or inaccessible previews, to ensure robust error handling and logging.
+
+# Subtasks:
+## 1. Create GitHub Action Workflow [pending]
+### Dependencies: None
+### Description: Set up a GitHub Action workflow to trigger on pull requests and pushes to the main branch.
+### Details:
+Use GitHub Actions to automate tasks on specific branch events.
+
+## 2. Deploy Application Preview [pending]
+### Dependencies: 63.1
+### Description: Configure the workflow to deploy a preview of the application.
+### Details:
+Use tools like Vercel or Netlify for preview deployment.
+
+## 3. Run Lighthouse CI [pending]
+### Dependencies: 63.2
+### Description: Run Lighthouse CI against the deployed preview using the Lighthouse CI CLI.
+### Details:
+Use Lighthouse CI Action for integration with GitHub Actions.
+
+## 4. Generate Performance Timeline Screenshot [pending]
+### Dependencies: None
+### Description: Use the Lighthouse CI CLI to generate a performance timeline screenshot.
+### Details:
+Configure Lighthouse CI to export screenshots.
+
+## 5. Store Screenshot as Artifact or Update README [pending]
+### Dependencies: 63.4
+### Description: Store the screenshot as an artifact in the GitHub Action or update the README asset.
+### Details:
+Use GitHub Actions to upload artifacts or update files.
+
+## 6. Document and Troubleshoot Workflow [pending]
+### Dependencies: 63.5
+### Description: Document the workflow process and provide instructions for maintenance and troubleshooting.
+### Details:
+Create documentation for future reference and troubleshooting.
+
+## 7. Stage UI with Playwright and Capture Deterministic Screenshot [pending]
+### Dependencies: 63.2
+### Description: Use Playwright to launch Chromium, apply the desired filters on the Performance Timeline page, wait for #timeline-chart to render, and capture docs/assets/timeline_demo.png. Preserve the same browser context for the subsequent Lighthouse CI audit.
+### Details:
+Script should: (1) npm ci playwright install (2) launch app preview URL from deploy step, (3) interact to set filters, (4) take high-resolution screenshot, (5) keep browser open or pass websocket endpoint to Lighthouse. Save screenshot to workspace for later artifact upload or README update.
+

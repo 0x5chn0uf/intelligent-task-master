@@ -1,0 +1,58 @@
+# Task ID: 70
+# Title: Establish Design System Foundations
+# Status: done
+# Dependencies: None
+# Priority: medium
+# Description: Provide a tokenised colour, typography, spacing system; integrate with MUI theme; set up Storybook and CI visual regression, incorporating accessibility automation and governance docs.
+# Details:
+Implement token JSON, build pipeline, MUI theme, Storybook baseline, a11y/contrast linting, visual regression pipeline, and design-system contribution guide as outlined in memory-bank Task 70 plan.
+
+# Test Strategy:
+1. Unit tests validate token build outputs.
+2. Storybook a11y addon passes for baseline components.
+3. CI fails on visual regression or contrast violations.
+4. Docs linter ensures token docs are updated.
+
+# Subtasks:
+## 1. Seed Token JSON [done]
+### Dependencies: None
+### Description: Create design/design-tokens.json containing initial colour, typography and spacing primitives extracted from existing brand references.
+### Details:
+Establish base palette & type scale to feed Style-Dictionary; commit file under version-control for traceability.
+
+## 2. Token Build Pipeline [done]
+### Dependencies: 70.1
+### Description: Configure Style-Dictionary to compile JSON tokens into TypeScript exports (frontend/src/theme/generated).
+### Details:
+Add npm script `build:tokens` and ensure build artifacts are git-ignored but generated in CI.
+
+## 3. MUI Theme Integration [done]
+### Dependencies: 70.2
+### Description: Construct global MUI theme using generated tokens; enable dark mode scaffold and provide ThemeProvider setup.
+### Details:
+Map token values to MUI palette, typography and spacing; update app entry point.
+
+## 4. Storybook Setup & Baseline Components [done]
+### Dependencies: 70.2
+### Description: Install Storybook (if absent) and add baseline stories (Button, Card, Typography) showcasing token usage.
+### Details:
+Ensure Storybook starts locally and builds on CI, using theme provider wrappers.
+
+## 5. Accessibility & Contrast Automation [done]
+### Dependencies: 70.4
+### Description: Integrate storybook-addon-a11y and implement wcag-contrast lint script to guarantee token pair contrast ≥ WCAG AA.
+### Details:
+Fail CI if any token combination violates contrast thresholds; document lint results.
+
+## 6. CI Visual Regression [done]
+### Dependencies: 70.4
+### Description: Add Chromatic (or equivalent) job in GitHub Actions to run visual regression on Storybook builds; integrate Lighthouse CI for theme pages.
+### Details:
+Fail PR when snapshot diff exceeds threshold or Lighthouse score < 90.
+
+## 7. Documentation & Governance [done]
+### Dependencies: 70.4, 70.5, 70.6
+### Description: Write docs/design_system.md detailing token semantics, versioning workflow, and contribution guidelines for designers & developers.
+### Details:
+Include change-log template and process for proposing new tokens/components.
+

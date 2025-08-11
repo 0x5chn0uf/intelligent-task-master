@@ -1,0 +1,19 @@
+# Task ID: 127
+# Title: Setup Project Environment & Tooling
+# Status: done
+# Dependencies: None
+# Priority: high
+# Description: Configure base project environment with required libraries, testing frameworks, and design tokens support.
+# Details:
+1. Install charting libraries: chart.js@4.4.0, react-chartjs-2@5.0.1, d3@7.8.5, echarts@5.4.2.  
+2. Add accessibility testing: jest@29.4.3, @testing-library/react@14.0.0, jest-axe@7.1.0, axe-core@4.7.0.  
+3. Install end-to-end testing: cypress@12.8.1.  
+4. Configure CI: integrate jest-axe a11y checks in pipeline, fail on WCAG 2.1 AA violations.  
+5. Define CSS custom properties file (e.g. tokens.css) with color, spacing, typography tokens per design system.  
+6. Add VSCode recommended extensions for linting and format: ESLint, Stylelint.
+
+# Test Strategy:
+- Verify installation by importing and rendering a dummy chart component.  
+- Run jest suite to ensure accessibility tests are executed and pass.  
+- Ensure CSS variables are available by querying computed styles in a smoke test.  
+- Execute a sample Cypress spec to confirm basic routing and page load <2s.

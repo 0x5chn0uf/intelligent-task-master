@@ -1,0 +1,17 @@
+# Task ID: 128
+# Title: Implement Data Visualization Enhancements
+# Status: pending
+# Dependencies: 127
+# Priority: high
+# Description: Add line and bar charts with time-range toggles and contextual hover tooltips.
+# Details:
+1. Create PerformanceChart.tsx using react-chartjs-2 and Chart.js time scale plugin.  
+2. Build ChartWrapper component to accept props: data series, type ('line'|'bar'), and time range.  
+3. Integrate design tokens via CSS variables for colors and typography in chart options.  
+4. Implement toggle control (Day/Week/Month/Year) using accessible radio buttons (@headlessui/react).  
+5. Add custom tooltip callbacks displaying contextual metrics with ARIA role="tooltip".
+
+# Test Strategy:
+- Unit tests with Jest & React Testing Library: verify correct chart type, data rendering, and tooltip content.  
+- Visual regression tests via Cypress + Percy/Chromatic for line and bar chart snapshots across time ranges.  
+- axe-core audit on component to ensure tooltip accessibility.

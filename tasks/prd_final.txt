@@ -1,0 +1,65 @@
+# Overview  
+SmartWalletFX est une application qui offre une vue centralisée de toutes les positions crypto d'un utilisateur :
+- Portefeuilles on-chain (EVM)
+- Protocoles DeFi (collatéral, staking, emprunt)
+- Positions spot sur exchanges centralisés (CEX)
+- Suivi visuel de la performance des actifs via des graphiques type TradingView
+
+Elle vise à fournir une vision claire et personnalisable de l'exposition et de la performance, avec des outils tactiques Smart Money en option. 
+Public cible : d'abord usage personnel, puis utilisateurs DeFi avancés, puis traders experts.
+
+# Core Features  
+1. **Wallet Tracker (Spot)**
+   - Suivi d'un portefeuille EVM (multi-wallet plus tard)
+   - Saisie manuelle, historique local, vue liste des tokens (balance, variations, PnL)
+   - Graphique camembert optionnel, gestion erreurs adresses
+2. **DeFi Tracker**
+   - Protocoles : Aave, Compound, Radiant
+   - Collatéral, emprunts, score de santé, positions stakées, APY agrégé
+   - Timeline de performance du portefeuille
+3. **Smart Money Zone (SMC)**
+   - Indicateurs V1 : FVG, OB, BB ; V2 : BOS, CHoCH, zones de liquidité, volume
+   - Logique d'affichage multi-timeframe, assets : BTC/ETH, charting TradingView
+   - Lazy load des graphiques, backtest visuel long terme (hors MVP)
+4. **Alerts & Notifications**
+   - Alertes sur prix, clôture de bougie, structure de marché, volatilité
+   - Notifications Telegram, seuils configurables
+5. **Dashboard**
+   - Écran d'ajout de wallet/login, vue agrégée, KPIs, dark mode, branding vert émeraude
+
+# User Experience  
+- Parcours utilisateur : ajout manuel de wallet, navigation entre dashboard, suivi DeFi, visualisation graphique
+- Personas : utilisateur personnel, DeFi enthusiast, trader avancé
+- Flows clés : ajout wallet, consultation performance, configuration alertes
+- UI/UX : dark mode, minimaliste, responsive, navigation fluide, feedbacks clairs
+
+# Technical Architecture  
+- Backend : Python (FastAPI ou Flask)
+- Frontend : React (pas Streamlit)
+- Hébergement : local V1, cloud optionnel plus tard
+- Auth : lecture seule V1, login optionnel plus tard
+- APIs : Alchemy, Etherscan, CoinGecko, DeBank
+- Rafraîchissement manuel, auto-sync plus tard
+- Caching local (TinyDB/SQLite), fallback mode offline
+- Modules graphiques lazy load
+
+# Development Roadmap  
+- **MVP** : Wallet tracker, DeFi tracker (Aave, Compound, Radiant), asset charting (prix basique)
+- **Hors MVP** : Alertes, SMC indicators, intégration CEX, replay mode
+- Développement par unité de feature, issues GitHub, intégration Cursor/Task Master/Memory Bank
+
+# Logical Dependency Chain
+- Fondation : wallet tracker → DeFi tracker → dashboard agrégé
+- Charting simple dès le début pour feedback utilisateur
+- Ajout progressif des protocoles et indicateurs SMC
+- MVP = fonctionnalités minimales utilisables, puis enrichissement
+
+# Risks and Mitigations  
+- Défis techniques : agrégation multi-source, gestion API, performance graphique
+- MVP bien défini pour éviter le scope creep
+- Contraintes de ressources : focus sur local, cloud plus tard
+- Mode dégradé si API down, cache local
+
+# Appendix  
+- Recherche sur les outils existants (Debank, Zapper, CoinStats)
+- Spécifications techniques détaillées dans PRD.md 

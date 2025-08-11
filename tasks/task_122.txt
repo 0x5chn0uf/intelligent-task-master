@@ -1,0 +1,18 @@
+# Task ID: 122
+# Title: Implement Password Recovery Flow
+# Status: done
+# Dependencies: 121
+# Priority: medium
+# Description: Develop the forgot password functionality including secure password reset request, email-based token generation, and validation of reset forms. Apply rate limiting on reset attempts.
+# Details:
+Create a Forgot Password page that validates the email input. Develop integration with the backend API for initiating the password reset process, ensuring rate limiting is enforced. Implement a Password Reset form with token validation. Pseudo-code example:
+
+// Pseudo-code for forgot password:
+function requestPasswordReset(email) {
+  return api.post('/auth/forgot-password', { email });
+}
+
+Ensure backend endpoints support secure token generation. Use proper form validation and error handling in the UI.
+
+# Test Strategy:
+Perform functional tests by simulating forgot password requests and validate email token generation. Use unit tests to check form validations and error handling. Simulate rate limiting conditions and API responses.

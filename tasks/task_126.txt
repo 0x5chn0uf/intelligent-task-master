@@ -1,0 +1,18 @@
+# Task ID: 126
+# Title: Implement User Profile Management
+# Status: done
+# Dependencies: 121
+# Priority: medium
+# Description: Develop user profile management features including profile picture upload, profile editing, password change functionality, and account deletion.
+# Details:
+Create dedicated UI components for profile settings, supporting file upload for profile pictures (integrate with a storage service), profile information editing, password change forms, and account deletion flows. Implement validations and secure communication with the backend API. Pseudo-code:
+
+// Pseudo-code for profile update:
+function updateProfile(userData) {
+  return api.put('/profile/edit', userData);
+}
+
+Ensure integration with authentication state and secure handling of sensitive data.
+
+# Test Strategy:
+Conduct unit tests for all forms and validations. Use integration tests to verify backend API interactions for profile update, password change, and account deletion. Validate file upload handling and error scenarios.

@@ -1,0 +1,144 @@
+# Task ID: 4
+# Title: Implement Authentication and User Management
+# Status: done
+# Dependencies: None
+# Priority: medium
+# Description: Set up a basic authentication system for read-only access.
+# Details:
+Implement a simple authentication system using Python and FastAPI. Allow users to log in for read-only access to their data. Plan for future enhancements to include full login capabilities.
+<info added on 2025-06-16T06:59:01.256Z>
+Research indicates that a robust authentication system should include a user data model with fields for id, username, email, and a securely hashed password (instead of storing plain text). The system should implement OAuth2 with a Password flow using JWT tokens for session management. Additionally, key security measures must include enforcing HTTPS, using a strong hashing algorithm (such as bcrypt), and incorporating defenses against vulnerabilities like CSRF and SQL injection. Testing should cover unit, integration, and security aspects to verify authentication logic and systems integrity. Future enhancements could introduce full login capabilities, social login options, two-factor authentication, and role-based access control to further streamline user management and security.
+</info added on 2025-06-16T06:59:01.256Z>
+<info added on 2025-06-16T07:00:43.110Z>
+New research confirms that the authentication system should have a user data model with fields for id, username, email, and a securely stored hashed password (using bcrypt). The system must implement OAuth2 with a Password flow, issuing JWT tokens for session management, and enforce HTTPS for secure communications. Additionally, it should include measures to prevent CSRF and SQL injection and incorporate comprehensive testing strategies (unit, integration, end-to-end, and security tests). Future development should consider enhancing login capabilities, integrating social logins, adding two-factor authentication, and introducing role-based access control.
+</info added on 2025-06-16T07:00:43.110Z>
+
+# Test Strategy:
+Test the authentication process to ensure users can log in and access their data securely. Verify that the system is ready for future enhancements.
+
+# Subtasks:
+## 1. Set Up FastAPI Project [done]
+### Dependencies: None
+### Description: Initialize a new FastAPI project and configure the basic directory structure.
+### Details:
+Create project folder, install FastAPI and Uvicorn, set up main.py.
+
+## 2. Install Required Dependencies [done]
+### Dependencies: 4.1
+### Description: Install necessary packages for OAuth2 and JWT.
+### Details:
+Install packages: fastapi, uvicorn, python-jose[cryptography], passlib, python-multipart.
+
+## 3. Define User Data Model [done]
+### Dependencies: 4.1
+### Description: Create Pydantic models for user data and authentication.
+### Details:
+Define User, UserInDB, UserCreate, and Token models using Pydantic.
+
+## 4. Set Up Database Connection [done]
+### Dependencies: 4.1, 4.2
+### Description: Configure database connection for user data storage.
+### Details:
+Choose and configure a database (e.g., SQLite, PostgreSQL), set up connection and session.
+
+## 5. Implement User Registration Endpoint [done]
+### Dependencies: 4.4
+### Description: Create an endpoint for user registration.
+### Details:
+Implement POST endpoint for user registration, validate input, and store user securely.
+
+## 6. Implement Password Hashing [done]
+### Dependencies: 4.2
+### Description: Add secure password hashing for user authentication.
+### Details:
+Use passlib to hash and verify passwords.
+
+## 7. Set Up OAuth2 Password Bearer Scheme [done]
+### Dependencies: 4.2
+### Description: Configure OAuth2 password bearer for token-based authentication.
+### Details:
+Set up OAuth2PasswordBearer with tokenUrl parameter.
+
+## 8. Implement Token Generation Endpoint [done]
+### Dependencies: 4.6, 4.7
+### Description: Create endpoint to generate JWT tokens for authenticated users.
+### Details:
+Implement POST /token endpoint to authenticate and return JWT token.
+
+## 9. Implement User Authentication Logic [done]
+### Dependencies: 4.6, 4.7, 4.8
+### Description: Add logic to authenticate users and validate tokens.
+### Details:
+Create functions to authenticate users and validate JWT tokens.
+
+## 10. Implement Secure Read-Only Endpoint [done]
+### Dependencies: 4.9
+### Description: Create a protected endpoint for read-only access.
+### Details:
+Implement GET endpoint that requires valid JWT token for access.
+
+## 11. Add Error Handling and Logging [done]
+### Dependencies: 4.10
+### Description: Enhance security and maintainability with error handling and logging.
+### Details:
+Add error handling for authentication failures and log relevant events.
+<info added on 2025-06-19T03:39:49.159Z>
+Extend the implementation by developing a centralized error response utility that standardizes error messages across all security-related endpoints. This factory should handle common HTTP errors such as 401, 403, and 404, reducing repetitive HTTPException code and ensuring error messages are both informative and secure without revealing sensitive details.
+</info added on 2025-06-19T03:39:49.159Z>
+
+## 12. Test and Document API [done]
+### Dependencies: 4.11
+### Description: Test all endpoints and document the API.
+### Details:
+Write tests for all endpoints, generate API documentation using FastAPI's built-in tools.
+
+## 13. Automate JWT Key Rotation Tests [done]
+### Dependencies: None
+### Description: Implement automated tests that verify the application correctly handles RSA key rotation for JWT signing.
+
+Key objectives:
+1. Generate two RSA key pairs (active + next) on-the-fly in tests.
+2. Ensure tokens signed with the current key verify, and tokens signed with the retiring key verify during the overlap window.
+3. After simulating rotation completion, ensure tokens signed with retired keys are rejected.
+4. Cover JWKS integrity, encode/decode matrix, timeline enforcement, and fallback handling.
+5. Provide fixtures/helpers (rotating_keys, jwt_factory) and leverage freezegun or similar to simulate time.
+6. Integrate tests into CI coverage gates.
+7. Add developer docs snippet in auth_testing.md.
+
+Deliverables:
+• Pytest integration test module `backend/tests/integration/auth/test_key_rotation.py`.
+• Utility helpers under `tests/utils` for key generation and JWKS mocking.
+• Documentation update.
+• CI config unchanged (tests run with existing commands).
+
+### Details:
+Follow the outline from reflection; use parametrised pytest with real RSA keys. Ensure >90% coverage on new code paths.
+
+## 14. Security Test Framework [done]
+### Dependencies: 4.9
+### Description: Develop reusable timing attack test utilities for authentication features. Create security testing utilities in backend/tests/utils/security_testing.py with functions for timing attack validation, constant-time verification testing, and security assertion helpers. This framework will be used for all future authentication features including password reset, 2FA, and API key management. Critical for trading bot security given financial data exposure.
+### Details:
+
+
+## 15. Performance Benchmarking for Security Features [done]
+### Dependencies: 4.14
+### Description: Create systematic performance tests for security features to ensure authentication endpoints meet latency requirements while maintaining security. Implement benchmarking for bcrypt timing with different round configurations, JWT generation/validation performance, and timing attack resistance validation. Include load testing scenarios and performance regression detection for production deployment readiness.
+### Details:
+<info added on 2025-06-19T03:39:59.125Z>
+Implement a performance optimization by introducing request-scoped caching for the get_current_user dependency to prevent redundant database lookups within a single request cycle. Explore FastAPI's dependency caching features or use the request state to store the user object for the duration of the request. Ensure that the caching mechanism is limited to the request context to maintain data integrity across different requests.
+</info added on 2025-06-19T03:39:59.125Z>
+
+## 16. Audit Log Schema Validation [done]
+### Dependencies: 4.9
+### Description: Implement comprehensive audit log schema validation and structured logging standards for authentication events. Create audit log schema with required fields (timestamp, user_id, action, ip_address, user_agent, result, metadata) and validation functions. Establish JSON schema validation for security events and integrate with SIEM-ready structured logging for compliance and security monitoring requirements.
+### Details:
+<info added on 2025-06-19T03:40:07.256Z>
+Integrate an audit logging enhancement that automates the process using a decorator or middleware approach. The implementation will extract key context data, including user ID, IP address, and user agent, from incoming requests and user objects to ensure that all security events are logged in a consistent and structured format while minimizing boilerplate in endpoint definitions.
+</info added on 2025-06-19T03:40:07.256Z>
+
+## 17. Property Test Templates [done]
+### Dependencies: 4.14
+### Description: Create reusable property-based testing templates using Hypothesis for authentication domain testing. Develop templates for user input validation, credential format testing, timing-invariant property verification, and security boundary testing. Include comprehensive fuzz testing strategies for password validation, username formats, and authentication edge cases to ensure robust security across all authentication features.
+### Details:
+
+

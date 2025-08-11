@@ -1,0 +1,62 @@
+# Task ID: 133
+# Title: Implement Unified Memory Bridge with Indexed SQLite and Embeddings
+# Status: pending
+# Dependencies: None
+# Priority: medium
+# Description: Develop a unified memory bridge system that indexes task archives from Task Master and Serena into a shared SQLite database with metadata and embeddings, enabling fast O(1) lookups and semantic search with zero disruption to existing markdown workflows.
+# Details:
+1. Design SQLite schema with two tables: 'archives' (task_id PK, title, tags, status, completed_at, filepath, sha256, embedding_id, chunk_id, position) and 'embeddings' (task_id FK, vector BLOB storing 384-dim FLOAT32 embeddings). Add B-tree indexes 'idx_archives_sha256' and 'idx_archives_completed_at' for efficient lookup and sorting. Create optional FTS-5 virtual table 'archives_fts(content)' with triggers to sync 'archives.content' for fallback full-text search when cosine similarity ties occur.
+
+2. Integrate the open-source embedding model 'sentence-transformers/all-MiniLM-L6-v2' (384 dimensions) to generate embeddings for task content. For markdown files larger than 4 KB, embed by paragraph chunks, storing chunk_id and position to improve fine-grained recall. Store embeddings as raw FLOAT32 blobs.
+
+3. Implement deduplication by computing SHA-256 hash of cleaned markdown content before write; skip write if hash exists.
+
+4. Develop a Python helper library 'serena_helper.memory' exposing APIs: get(task_id) returning metadata and JSON content with in-process LRU cache (max 512) for hot tasks; upsert(task_id, markdown_text) that transparently handles deduplication and embedding; search(query, k) performing semantic search returning task_id, score, and a cleaned 256-character excerpt for quoting without extra I/O; latest(n) returning most recent tasks; health() exposing row counts, last migration timestamp, and WAL checkpoint age for observability.
+
+5. Implement async write queue backed by asyncio.Queue with a background worker committing in SQLite WAL mode to avoid sqlite3 locking issues during concurrent writes. Write hooks for Task Master and Serena update the index and embeddings automatically upon archiving, ensuring agents never access the file system directly.
+
+6. Provide a one-time migration script to backfill the index from existing markdown archives without modifying them.
+
+7. Use WAL mode in SQLite to mitigate locking issues during concurrent writes and queue writes if necessary.
+
+8. Ensure zero external dependencies beyond sqlite3, numpy, and optional chromadb for embedding storage and search. If SQLite version >= 3.45 with compile-time 'vss0' extension is available, create 'embeddings_vss' virtual table for approximate nearest neighbor (ANN) search; otherwise, fall back to numpy-based cosine similarity in SQL.
+
+9. Follow best practices for modular design by separating file I/O into the helper library, keeping the memory bridge thin and testable.
+
+10. Validate performance targets: average get() latency < 50 ms on cold cache, search() < 100 ms for 10k archives.
+
+11. Read database path from 'SERENA_MEMORY_DB' environment variable to support per-branch worktrees.
+
+12. Clarify in documentation that markdown remains the source-of-truth; SQLite is authoritative only for queries.
+
+Recommended libraries and versions:
+- sqlite3 (builtin Python 3.11+)
+- numpy >=1.24 for efficient vector operations
+- sentence-transformers >=2.2.0 for embedding model
+- chromadb (optional) latest stable for vector search
+
+Testing strategy includes unit tests for CRUD and deduplication, integration tests for migration, property tests for embedding similarity, chaos tests for concurrency, and benchmark tests for latency.
+<info added on 2025-07-25T09:54:00.849Z>
+13. Metadata enrichment: Extend the database schema to include a new ENUM column 'kind' with values (archive, reflection, doc, rule) to adjust result weighting, and add an optional 'summary' TEXT column (up to 400 characters) that is auto-generated once using a lightweight model (e.g., OpenAI t-t-3-small) to display a brief gist in the UI.
+
+14. Aging & re-embedding policy: Include two new columns, 'embedding_version' (INT) and 'last_embedded_at' (TIMESTAMP), to track the freshness of embeddings. Implement a background cron job (e.g., using "python -m serena_helper.reembed --if-stale 180d") that automatically re-embeds rows older than 180 days when the embedding model is upgraded.
+
+15. Run the following commands to manage database growth: nightly, execute "PRAGMA wal_checkpoint(TRUNCATE); PRAGMA optimize;" and weekly, execute "VACUUM".
+
+16. Ranking tweaks: Enhance search ranking by employing a hybrid approach that calculates 0.7 * cosine similarity plus 0.3 * BM25 score when FTS data is available; fall back to cosine similarity alone otherwise. Additionally, apply a recency boost by adjusting scores with "score += log1p(days_since_created)*-0.05".
+
+17. Documentation: Update the README's "Memory Bridge" section to detail new environment variables, provide CLI examples (e.g., "memory_cli search 'jwt rotation'"), and include a link to the FastAPI API reference for enhanced accessibility.
+</info added on 2025-07-25T09:54:00.849Z>
+<info added on 2025-07-25T10:48:22.779Z>
+20. Migration script:
+• Develop and ship scripts/memory_migrate.py that scans .taskmaster/memory-bank/**/*.{md} files and calls Memory.upsert() to populate the SQLite index.
+• Include command-line flags for --dry-run, --workers N for concurrent processing, and display a progress bar during execution.
+• Default the database path to the value from the SERENA_MEMORY_DB environment variable, or fallback to memory_index.db.
+
+21. Write-hook integration:
+• Modify Taskmaster’s archive/reflection writer and Serena’s logger to invoke Memory.upsert(task_id, markdown_text) immediately after writing a markdown file.
+• This ensures real-time index freshness without relying on separate cron jobs.
+</info added on 2025-07-25T10:48:22.779Z>
+
+# Test Strategy:
+Unit test CRUD operations on SQLite tables and verify SHA-256 deduplication logic. Unit test helper API methods 'get' (with LRU cache), 'upsert' for deduplication and embedding, 'search' returning task_id, score, and excerpt, and 'latest' for correct responses and error handling. Integration test migration script to ensure all existing markdown archives are indexed with matching counts and no data loss. Property test embedding generation to confirm cosine similarity of 1.0 for identical documents and <0.4 for unrelated documents. Chaos test spawning 4 async writers and 4 readers verifying zero sqlite3.OperationalError under concurrent load. Benchmark tests to measure 'get' latency under 50 ms and 'search' latency under 100 ms for 10,000 archives. Use WAL mode and simulate concurrent writes to verify no SQLite locking issues. Achieve ≥90% code coverage across all components.

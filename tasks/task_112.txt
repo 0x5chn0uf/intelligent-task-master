@@ -1,0 +1,79 @@
+# Task ID: 112
+# Title: Automate JWT Key Retirement via Celery Beat Scheduled Task
+# Status: done
+# Dependencies: 4
+# Priority: medium
+# Description: Design and implement a Celery beat scheduled task to automate the retirement of JWT signing keys after their grace period, ensuring secure key rotation, audit logging, concurrency safety, and comprehensive testing.
+# Details:
+Implement a Celery beat scheduled task that periodically checks JWT signing keys for retirement eligibility based on the configured JWT_ROTATION_GRACE_PERIOD_SECONDS. The task should perform the following steps:
+
+- Rotate the ACTIVE_JWT_KID to the next available key and mark the previous key as retired.
+- Remove keys from JWT_KEYS once their grace period has fully elapsed.
+- Emit structured audit log events labeled JWT_KEY_RETIRED for every key retirement action.
+- Implement alerting mechanisms to notify on task failures or unexpected conditions.
+- Ensure concurrency safety by using advisory locks or a Redis-based distributed lock to prevent race conditions when multiple workers attempt key rotation simultaneously.
+- Integrate with existing configuration settings for key rotation and grace periods.
+- Update environment configuration examples to include new settings related to the scheduled task and locking mechanisms.
+- Provide comprehensive unit tests simulating key lifecycle timelines and integration tests that simulate the Celery scheduler environment to verify correct task execution and concurrency handling.
+
+Use best practices for Celery task routing and scheduling. Leverage existing authentication key-rotation test coverage (Task 4) to ensure compatibility and correctness. Document the task's behavior, configuration, and operational considerations in the project documentation.
+
+# Test Strategy:
+1. Unit tests should simulate JWT key timelines, verifying that keys transition from active to retired and are removed after the grace period.
+2. Integration tests should run the Celery beat scheduler in a test environment to confirm the scheduled task executes as expected.
+3. Test concurrency safety by simulating multiple concurrent task executions and verifying that advisory or Redis locks prevent race conditions.
+4. Verify that structured audit logs (JWT_KEY_RETIRED) are emitted correctly for each key retirement.
+5. Simulate failure scenarios to ensure alerts are triggered appropriately.
+6. Validate that environment configuration changes are correctly applied and documented.
+7. Confirm compatibility with authentication key-rotation tests from Task 4 to ensure seamless integration.
+
+# Subtasks:
+## 1. Lock & Schedule Skeleton [done]
+### Dependencies: None
+### Description: Add settings, Redis lock helper reuse, Celery beat entry (`jwt-rotation-beat`) default `*/5 * * * *`
+### Details:
+ETA: 0.5 h
+Owner: BE Dev
+
+## 2. Rotation Logic Helper [done]
+### Dependencies: None
+### Description: Implement `utils/jwt_rotation.promote_and_retire_keys()`; unit-test with frozen-time & Hypothesis random key-sets.
+### Details:
+ETA: 1 h
+Owner: BE Dev
+
+## 3. Celery Task Wrapper [done]
+### Dependencies: None
+### Description: Call helper under lock, emit audit logs & Prometheus counters; handle retry/back-off.
+### Details:
+ETA: 0.75 h
+Owner: BE Dev
+
+## 4. Integration Tests [done]
+### Dependencies: None
+### Description: Celery eager-mode + temp settings to simulate key lifecycle (old→grace→retired).
+### Details:
+ETA: 0.75 h
+Owner: QA
+
+## 5. Metrics & Alerting [done]
+### Dependencies: None
+### Description: Expose metrics via `prometheus_client`; stub Slack webhook on failure.
+### Details:
+ETA: 0.5 h
+Owner: DevOps
+
+## 6. Docs & Runbook [done]
+### Dependencies: None
+### Description: Update `docs/auth_key_rotation.md` with flow diagram, CRON config, ops steps.
+### Details:
+ETA: 0.5 h
+Owner: Docs
+
+## 7. Reflection & Archive [done]
+### Dependencies: None
+### Description: Capture lessons learned, merge plan → archive on completion.
+### Details:
+ETA: 0.25 h
+Owner: Team
+

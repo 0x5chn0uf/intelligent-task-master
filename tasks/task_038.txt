@@ -1,0 +1,125 @@
+# Task ID: 38
+# Title: Refactor Celery Tasks for Testability and Observability
+# Status: pending
+# Dependencies: 26, 31
+# Priority: medium
+# Description: Refactor Celery tasks to enhance testability using dependency injection and implement a unified DB session manager. Add granular logging and metrics for improved observability.
+# Details:
+### Refactoring Celery Tasks for Testability
+1. **Dependency Injection**: Implement dependency injection for aggregation logic to decouple business logic from task execution. This can be achieved by defining core functions outside the task and injecting them as needed.
+2. **Unified DB Session Manager**: Develop a unified DB session manager that works seamlessly in both async and sync contexts. This ensures consistent database interactions across different execution environments.
+3. **Automate Patching of Sync DB**: Move the patching of the sync DB to a global fixture to ensure all test modules use the same setup. This simplifies testing and reduces duplication.
+
+### Enhancing Observability
+1. **Granular Logging**: Integrate more detailed logging into Celery tasks to capture specific events and errors. This can include using a centralized logging system like ELK Stack.
+2. **Metrics Integration**: Implement metrics collection using tools like Prometheus and visualize them with Grafana. This provides insights into task performance and error rates.
+
+### Example Code for Dependency Injection
+```python
+from .utils import generate_report, send_email
+
+@app.task(bind=True)
+def send_report(self):
+    filename = generate_report()
+    send_email(subject, message, attachments=[filename])
+```
+
+### Example for Unified DB Session Manager
+```python
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+
+# Create a global session maker
+Session = sessionmaker(bind=create_engine('your_database_url'))
+
+# Use the session in tasks
+@app.task
+def some_task():
+    session = Session()
+    # Perform database operations
+    session.close()
+```
+
+### Example for Granular Logging
+```python
+import logging
+
+# Configure logging
+logging.basicConfig(level=logging.INFO)
+
+@app.task
+def some_task():
+    try:
+        # Task logic
+        logging.info('Task completed successfully')
+    except Exception as e:
+        logging.error(f'Task failed: {e}')
+```, 
+
+# Test Strategy:
+1. **Unit Testing**: Write unit tests for the refactored tasks to ensure they work correctly in isolation. Use mocking to simulate dependencies.
+2. **Integration Testing**: Perform integration tests to verify that tasks interact correctly with the unified DB session manager and logging systems.
+3. **End-to-End Testing**: Conduct end-to-end tests to validate that tasks execute as expected in a real-world scenario, including logging and metrics collection.
+4. **Observability Verification**: Use tools like Prometheus and Grafana to verify that metrics are being collected and visualized correctly.
+
+# Subtasks:
+## 1. Implement Dependency Injection [pending]
+### Dependencies: None
+### Description: Decouple business logic from task execution by defining core functions outside tasks and injecting them as needed.
+### Details:
+Use dependency injection to separate aggregation logic from task execution.
+
+## 2. Develop Unified DB Session Manager [pending]
+### Dependencies: None
+### Description: Create a unified DB session manager for consistent database interactions across different execution environments.
+### Details:
+Use SQLAlchemy to create a global session maker that works in both async and sync contexts.
+
+## 3. Automate Patching of Sync DB [pending]
+### Dependencies: 38.2
+### Description: Move the patching of the sync DB to a global fixture for simplified testing.
+### Details:
+Use a global fixture to ensure all test modules use the same setup.
+
+## 4. Integrate Granular Logging [pending]
+### Dependencies: None
+### Description: Implement detailed logging into Celery tasks to capture specific events and errors.
+### Details:
+Use a centralized logging system like ELK Stack for log management.
+
+## 5. Implement Metrics Integration [pending]
+### Dependencies: None
+### Description: Collect metrics using tools like Prometheus and visualize them with Grafana.
+### Details:
+Set up Prometheus for metrics collection and Grafana for visualization.
+
+## 6. Refactor Tasks for Idempotence [pending]
+### Dependencies: 38.1
+### Description: Ensure tasks are idempotent to handle retries safely.
+### Details:
+Modify tasks to ensure multiple executions with the same input do not cause issues.
+
+## 7. Handle Expected Failures [pending]
+### Dependencies: 38.6
+### Description: Use autoretry_for with specific exceptions and set reasonable max_retries.
+### Details:
+Implement autoretry_for with exceptions like requests.RequestException.
+
+## 8. Implement Time Limits and OOM Protection [pending]
+### Dependencies: 38.7
+### Description: Set time limits and implement OOM protection to prevent task failures.
+### Details:
+Use time_limit and soft_time_limit to manage task execution time.
+
+## 9. Configure Task Monitoring [pending]
+### Dependencies: 38.8
+### Description: Use Flower or similar tools for task execution monitoring.
+### Details:
+Set up Flower for real-time task monitoring and alerts.
+
+## 10. Conduct Comprehensive Testing [pending]
+### Dependencies: 38.9
+### Description: Perform thorough testing of refactored tasks for testability and observability.
+### Details:
+Conduct unit, integration, and end-to-end testing of all refactored tasks.
+

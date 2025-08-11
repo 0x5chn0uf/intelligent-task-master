@@ -1,0 +1,102 @@
+{
+  "complexity_analysis": {
+    "id": "125.1",
+    "title": "Task Complexity Analysis",
+    "description": "Analyze task complexity using isolation rules",
+    "dependencies": [],
+    "status": "pending",
+    "isolation_rules": {
+      "use_decision_tree": true
+    },
+    "complexity_level": 2
+  },
+  "memory_search": {
+    "id": "125.2",
+    "title": "Sara Memory Bank Search",
+    "description": "Search memory bank for relevant patterns",
+    "dependencies": [
+      "125.1"
+    ],
+    "status": "pending",
+    "isolation_rules": {
+      "comprehensive": false
+    },
+    "complexity_level": 2
+  },
+  "backend_implementation": {
+    "id": "125.3",
+    "title": "Backend Implementation",
+    "description": "Backend implementation with Level 2 isolation rules",
+    "dependencies": [
+      "125.2"
+    ],
+    "status": "pending",
+    "isolation_rules": {
+      "approach": "focused",
+      "testing_required": "standard",
+      "documentation": "standard"
+    },
+    "complexity_level": 2
+  },
+  "frontend_implementation": {
+    "id": "125.4",
+    "title": "Frontend Implementation",
+    "description": "Frontend implementation with Level 2 isolation rules",
+    "dependencies": [
+      "125.3"
+    ],
+    "status": "pending",
+    "isolation_rules": {
+      "approach": "focused",
+      "ui_guidelines": "standard",
+      "testing_required": "standard"
+    },
+    "complexity_level": 2
+  },
+  "testing_validation": {
+    "id": "125.5",
+    "title": "Testing & Validation",
+    "description": "Level 2 testing strategy from isolation rules",
+    "dependencies": [
+      "125.4"
+    ],
+    "status": "pending",
+    "isolation_rules": {
+      "scope": "focused",
+      "types": [
+        "unit",
+        "integration"
+      ],
+      "coverage_requirement": 80
+    },
+    "complexity_level": 2
+  },
+  "reflection": {
+    "id": "125.6",
+    "title": "Level 2 Reflection",
+    "description": "Standard reflection for Level 2 tasks",
+    "dependencies": [
+      "125.5"
+    ],
+    "status": "pending",
+    "isolation_rules": {
+      "depth": "standard",
+      "description": "Standard reflection for Level 2 tasks"
+    },
+    "complexity_level": 2
+  },
+  "archive": {
+    "id": "125.7",
+    "title": "Level 2 Archive",
+    "description": "Basic archive for Level 2 tasks",
+    "dependencies": [
+      "125.6"
+    ],
+    "status": "pending",
+    "isolation_rules": {
+      "scope": "basic",
+      "description": "Basic archive for Level 2 tasks"
+    },
+    "complexity_level": 2
+  }
+}

@@ -1,0 +1,47 @@
+# Task ID: 11
+# Title: Implement Multi-Currency Transaction Storage with Automatic Exchange Rate Conversion
+# Status: pending
+# Dependencies: 10
+# Priority: medium
+# Description: Store transaction values in multiple currencies (USD, EUR) during each operation, with automatic conversion using an exchange rate API.
+# Details:
+To implement multi-currency transaction storage, first extend the database schema to include fields for storing transaction amounts in multiple currencies. Use a reliable exchange rate API, such as Open Exchange Rates or CurrencyLayer, to fetch the latest exchange rates. Implement a service that automatically converts the transaction amount from the base currency to the desired currencies (USD, EUR) at the time of the transaction. Ensure that the conversion service is triggered during transaction creation and updates. Update the API to support querying transactions in different currencies, and ensure that the conversion logic is encapsulated within a service layer to allow for easy updates and maintenance. Consider caching exchange rates to minimize API calls and improve performance.
+
+# Test Strategy:
+1. Verify that the database schema includes fields for storing transaction amounts in multiple currencies.
+2. Test the integration with the exchange rate API by simulating transactions and checking if the conversion is accurate.
+3. Create unit tests for the conversion service to ensure it handles various edge cases, such as missing exchange rates or API failures.
+4. Perform end-to-end testing by creating transactions through the API and verifying that the amounts are correctly stored and retrievable in both USD and EUR.
+5. Test the caching mechanism for exchange rates to ensure it reduces API calls and maintains accuracy.
+
+# Subtasks:
+## 1. Extend Database Schema [pending]
+### Dependencies: None
+### Description: Modify the database schema to include fields for storing transaction amounts in multiple currencies.
+### Details:
+Add columns for USD and EUR amounts, and ensure data consistency across different currencies.
+
+## 2. Integrate Exchange Rate API [pending]
+### Dependencies: None
+### Description: Implement integration with a reliable exchange rate API (e.g., Open Exchange Rates or CurrencyLayer) to fetch the latest exchange rates.
+### Details:
+Use API keys for secure access and handle rate updates dynamically.
+
+## 3. Develop Conversion Service [pending]
+### Dependencies: 11.1, 11.2
+### Description: Create a service that automatically converts transaction amounts from the base currency to desired currencies (USD, EUR) during transaction creation and updates.
+### Details:
+Ensure the service is triggered during transaction operations and encapsulates conversion logic for maintainability.
+
+## 4. Update API for Multi-Currency Support [pending]
+### Dependencies: None
+### Description: Modify the API to support querying transactions in different currencies.
+### Details:
+Implement endpoints for retrieving transactions in USD and EUR, ensuring proper error handling.
+
+## 5. Implement Exchange Rate Caching [pending]
+### Dependencies: 11.2
+### Description: Implement caching for exchange rates to minimize API calls and improve performance.
+### Details:
+Use a caching mechanism like Redis to store frequently accessed exchange rates.
+

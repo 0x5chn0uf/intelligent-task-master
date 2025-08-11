@@ -1,0 +1,11 @@
+# Task ID: 135
+# Title: Selective Codebase Embedding and Incremental Updates
+# Status: pending
+# Dependencies: 133
+# Priority: medium
+# Description: Develop a functionality to selectively embed parts of the codebase into memory_index.db for semantic searching, without exposing the entire source code in chat.
+# Details:
+Implement a repository crawler that walks the project root, treating inclusion/exclusion globs (by default, include *.py, *.ts, *.tsx and exclude tests, migrations, build artifacts, images). Compute SHA-256 for each file and skip processing for unchanged files. Next, design a chunking mechanism that splits high-signal files into chunks of 4 KB or less with a 20-line overlap. Include a flag (STRIP_COMMENTS=true) to optionally remove lengthy comments and docstrings. For each chunk generated, record metadata such as start_line, end_line, sha256 hash, and set kind='code' in a files table. Then, generate a 384-dimensional MiniLM embedding per chunk and store the embeddings into the corresponding embeddings table. In parallel, use an FTS fallback by inserting identifiers or signatures into a code_fts virtual table. Additionally, implement an incremental update command (for example, via 'python -m serena_helper.embed_code --since HEAD~1' or an automatic Git pre-commit hook) to update the index as code changes. Finally, schedule a nightly maintenance job to re-scan files changed on disk and update the database accordingly, and update the README with instructions on how to use environment variables (SERENA_CODE_GLOBS, STRIP_COMMENTS) to customize the process.
+
+# Test Strategy:
+Conduct unit tests for the chunker to ensure the correct splitting of files and proper SHA-256 skip logic. Develop integration tests that query the memory_index.db, verifying that the correct code snippet is returned for a given semantic search query. Include performance tests to ensure embedding of less than 10 KLOC occurs in under 60 seconds and that the top-5 search results are returned in under 200 ms. Additionally, simulate incremental updates using a controlled set of changes and verify that only modified files are reprocessed.

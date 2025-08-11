@@ -1,0 +1,17 @@
+# Task ID: 129
+# Title: Build Advanced Filtering & Sorting
+# Status: pending
+# Dependencies: 127
+# Priority: high
+# Description: Enable filtering by asset type, performance, risk level, and sorting by APY, value, gain/loss.
+# Details:
+1. Implement PortfolioFilters.tsx with multi-select dropdowns using @headlessui/react v1.7.5.  
+2. Develop useFilters hook that applies filter criteria with useMemo for performance.  
+3. Create SortingControls.tsx with accessible table headers/buttons for APY, value, gain/loss.  
+4. Integrate filtering and sorting logic into PortfolioList component, updating visible items in real time.  
+5. Debounce filter inputs (200ms) using lodash.debounce@4.0.8.
+
+# Test Strategy:
+- Unit tests: validate useFilters hook outputs correct subsets given mock data.  
+- React Testing Library: test keyboard navigation, ARIA attributes on dropdowns.  
+- Cypress end-to-end: simulate user filtering and sorting flows, verify UI updates correctly.

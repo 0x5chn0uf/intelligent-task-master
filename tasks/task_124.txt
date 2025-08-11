@@ -1,0 +1,18 @@
+# Task ID: 124
+# Title: Implement OAuth Social Login Integration
+# Status: done
+# Dependencies: 121
+# Priority: medium
+# Description: Build OAuth integration for social login providers (Google, GitHub, and optionally Microsoft) to allow users to authenticate using their social accounts and support account linking.
+# Details:
+Develop OAuth callback routes under /auth/oauth/ for each provider. Integrate OAuth login buttons in the UI that route to external providers. Handle callback responses by verifying tokens and linking or creating local user accounts. Pseudo-code:
+
+// Pseudo-code:
+function handleOAuthCallback(provider, authData) {
+  return api.post(`/auth/oauth/${provider}`, authData);
+}
+
+Ensure secure handling of the OAuth tokens and proper integration with the existing auth state management.
+
+# Test Strategy:
+Simulate OAuth provider responses with mocked endpoints. Validate the login flow from initiating the OAuth process to handling callback responses. Use end-to-end tests to ensure account linking and session creation work seamlessly.

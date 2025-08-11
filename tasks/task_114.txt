@@ -1,0 +1,43 @@
+# Task ID: 114
+# Title: Audit & Document Existing Fixtures
+# Status: done
+# Dependencies: None
+# Priority: high
+# Description: Review the current backend test suite to catalog all existing fixtures, identify duplications and inconsistencies, and document which fixtures are linked to specific test modules.
+# Details:
+Implement a script to scan the tests directory and extract fixture definitions from test files. Create a comprehensive document listing each fixture, its scope, usage, and any redundancies. Leverage regular expressions and static code analysis tools if possible.
+
+# Test Strategy:
+Manually verify the generated document against known fixtures and run sample checks to ensure all fixtures are accounted for. Use automated script output to cross-check fixture locations and usages.
+
+# Subtasks:
+## 1. Analyze Test Suite Structure and Define Extraction Patterns [done]
+### Dependencies: None
+### Description: Review the test directory layout to understand file organization. Identify common patterns in fixture definitions by manually inspecting a representative sample of test files. Define regular expressions and static analysis rules that will reliably capture fixture data including scope and usage.
+### Details:
+Manually inspect several test files to note variations in fixture declaration. Create a document that outlines the regex patterns and static code analysis rules to be used later in the script. This document will serve as a reference for automation in later subtasks.
+
+## 2. Develop a Script to Scan the Tests Directory [done]
+### Dependencies: 114.1
+### Description: Implement a script that traverses the tests directory, reading each test file to extract fixture definitions using the established patterns from subtask 1.
+### Details:
+Use a programming language like Python or Node.js to recursively navigate the tests directory. Integrate the regex patterns defined earlier to locate and extract fixture definitions. Ensure the script can output fixture data in a structured format (e.g., JSON or CSV).
+
+## 3. Identify Duplications and Inconsistencies in Extracted Fixtures [done]
+### Dependencies: 114.2
+### Description: Process the structured output from the scanning script to identify duplicate fixture definitions, naming inconsistencies, or unexpected variations.
+### Details:
+Write a module or add functionality that compares fixture entries based on identifiers, content, and usage. Flag duplicates and inconsistencies for further review. Leverage available static analysis libraries if necessary to enhance detection accuracy.
+
+## 4. Link Fixtures to Specific Test Modules [done]
+### Dependencies: None
+### Description: Correlate each extracted fixture with the test modules or suites in which they are used. This step ensures proper documentation of dependencies between fixtures and tests.
+### Details:
+Augment the scanning script to also capture the file names or module identifiers where fixtures are defined and used. Use mapping logic to connect fixtures with the corresponding test modules. This may require parsing additional contextual cues from the test files.
+
+## 5. Document the Complete Fixture Audit [done]
+### Dependencies: 114.4
+### Description: Compile the analysis results into a comprehensive document that lists each fixture, its scope, usage, and noted redundancies or inconsistencies. Ensure that identifiers linking fixtures to specific test modules are clearly documented.
+### Details:
+Design a format for the final output document (e.g., Markdown, HTML, or PDF) and automate the population of this document using the data generated in previous subtasks. Include sections for overview, extracted fixture list, identified issues, and recommendations for cleanup.
+

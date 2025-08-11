@@ -1,0 +1,82 @@
+# Task ID: 56
+# Title: Enhance Makefile for Advanced Database Management
+# Status: pending
+# Dependencies: 8, 55
+# Priority: medium
+# Description: Enhance the Makefile with advanced database management targets including health checks, backup/restore operations, migration status verification, test database reset functionality, and performance monitoring commands.
+# Details:
+### Implementation Steps: 
+1. **Database Health Checks**: Implement a target to run database health checks using tools like `pg_stat_statements` for PostgreSQL or equivalent for other databases. This should include checks for query performance, connection status, and disk usage.
+2. **Backup and Restore Operations**: Build upon Task 8 by integrating the backup and restore script into the Makefile. Use tools like `pg_dump` and `pg_restore` for PostgreSQL.
+3. **Migration Status Verification**: Add a target to verify the status of database migrations using Alembic or similar migration tools.
+4. **Test Database Reset Functionality**: Create a target to reset the test database to a clean state, useful for continuous integration environments.
+5. **Performance Monitoring Commands**: Integrate performance monitoring tools like `pg_stat_statements` to analyze query performance and optimize database operations.
+
+### Example Makefile Targets:
+```makefile
+# Define phony targets
+.PHONY: db-health-check db-backup db-restore db-migration-status db-test-reset db-performance-monitor
+
+# Database health check target
+db-health-check:
+    psql -c "SELECT * FROM pg_stat_statements;"
+
+# Backup target
+db-backup:
+    pg_dump -U postgres mydatabase > backup.sql
+
+# Restore target
+db-restore:
+    psql -U postgres mydatabase < backup.sql
+
+# Migration status verification target
+db-migration-status:
+    alembic current
+
+# Test database reset target
+db-test-reset:
+    psql -U postgres mytestdatabase -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"
+
+# Performance monitoring target
+db-performance-monitor:
+    psql -c "SELECT * FROM pg_stat_statements ORDER BY total_time DESC;"
+```
+
+
+# Test Strategy:
+1. **Verify Targets**: Ensure each target runs without errors by executing them individually (e.g., `make db-health-check`).
+2. **Integration Testing**: Test the integration of these targets with existing database management workflows.
+3. **Performance Impact**: Monitor the performance impact of these new targets on the database and adjust as necessary.
+4. **Documentation**: Update project documentation to include instructions on using these new Makefile targets.
+
+# Subtasks:
+## 1. Implement Database Health Check Target [pending]
+### Dependencies: None
+### Description: Add a Makefile target to run database health checks, including query performance, connection status, and disk usage, using tools like pg_stat_statements for PostgreSQL.
+### Details:
+Create a target (e.g., db-health-check) that executes health check commands such as querying pg_stat_statements and checking connection/disk status.
+
+## 2. Integrate Backup and Restore Operations [pending]
+### Dependencies: None
+### Description: Enhance the Makefile with targets for database backup and restore using pg_dump and pg_restore for PostgreSQL.
+### Details:
+Add targets (e.g., db-backup, db-restore) to perform backup and restore operations, ensuring compatibility with the current database setup.
+
+## 3. Add Migration Status Verification Target [pending]
+### Dependencies: None
+### Description: Implement a Makefile target to verify the status of database migrations using Alembic or similar tools.
+### Details:
+Create a target (e.g., db-migration-status) that runs migration status checks, such as 'alembic current'.
+
+## 4. Create Test Database Reset Functionality [pending]
+### Dependencies: None
+### Description: Add a Makefile target to reset the test database to a clean state for continuous integration.
+### Details:
+Implement a target (e.g., db-test-reset) that drops and recreates the test database schema.
+
+## 5. Integrate Performance Monitoring Commands [pending]
+### Dependencies: None
+### Description: Enhance the Makefile with targets for performance monitoring using pg_stat_statements to analyze and optimize query performance.
+### Details:
+Add a target (e.g., db-performance-monitor) that queries pg_stat_statements for query performance data.
+

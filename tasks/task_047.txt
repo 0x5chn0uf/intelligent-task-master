@@ -1,0 +1,43 @@
+# Task ID: 47
+# Title: Centralize FastAPI Dependency-Override Fixtures
+# Status: pending
+# Dependencies: 44, 46
+# Priority: medium
+# Description: Consolidate FastAPI dependency-override fixtures into a shared tests/conftest.py file to improve test reuse and reduce duplication.
+# Details:
+Begin by auditing existing integration and API tests to identify duplicate dependency-override fixtures. Design a fixture structure that supports shared use across different test modules. Implement the shared fixtures in a new tests/conftest.py file, ensuring they are accessible to all relevant test files. Update existing tests to utilize these shared fixtures, removing any local duplicates. Ensure that the new fixture structure is well-documented to facilitate future maintenance and updates. Consider potential impacts on test execution order and isolation, and adjust the fixture scope accordingly to maintain test reliability.
+
+# Test Strategy:
+Verify that all tests previously using local dependency-override fixtures now correctly utilize the shared fixtures from tests/conftest.py. Run the full test suite to ensure no tests fail due to fixture changes. Measure test execution time before and after the changes to confirm that performance remains stable. Review test coverage reports to ensure that all code paths are still adequately tested after the refactoring.
+
+# Subtasks:
+## 1. Audit Existing Tests for Duplicate Fixtures [pending]
+### Dependencies: None
+### Description: Identify duplicate dependency-override fixtures in integration and API tests.
+### Details:
+Review all test files to catalog existing dependency overrides.
+
+## 2. Design Shared Fixture Structure [pending]
+### Dependencies: 47.1
+### Description: Create a structure for shared fixtures that can be used across different test modules.
+### Details:
+Plan how fixtures will be organized and accessed in tests/conftest.py.
+
+## 3. Implement Shared Fixtures in tests/conftest.py [pending]
+### Dependencies: 47.2
+### Description: Write and implement shared fixtures in a new tests/conftest.py file.
+### Details:
+Use FastAPI's dependency override mechanism to create reusable fixtures.
+
+## 4. Update Existing Tests to Use Shared Fixtures [pending]
+### Dependencies: None
+### Description: Modify existing tests to utilize shared fixtures and remove local duplicates.
+### Details:
+Refactor test files to import and use shared fixtures from tests/conftest.py.
+
+## 5. Document and Test Fixture Structure [pending]
+### Dependencies: 47.4
+### Description: Document the new fixture structure and ensure it is well-tested.
+### Details:
+Write documentation for the shared fixtures and verify they work as expected across different tests.
+

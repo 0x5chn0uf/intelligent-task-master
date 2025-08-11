@@ -1,0 +1,41 @@
+# Task ID: 39
+# Title: Optimize Cypress E2E Job by Using Pre-built Frontend Artifact
+# Status: pending
+# Dependencies: 2
+# Priority: low
+# Description: Modify the Cypress E2E job to download and use a pre-built frontend artifact instead of rebuilding it within Docker, reducing CI time and resource usage.
+# Details:
+To optimize the Cypress E2E job, update the CI/CD pipeline configuration to include a step that downloads the pre-built frontend artifact from the artifact repository. Ensure that the artifact is built and stored during the frontend build process. Modify the Docker setup to use this artifact instead of rebuilding the frontend. This will involve changes to the Dockerfile and possibly the CI configuration files (e.g., Jenkinsfile, GitHub Actions YAML). Ensure that the artifact is compatible with the Cypress tests and that any environment variables or configurations are correctly set up to use the pre-built artifact.
+
+# Test Strategy:
+1. Verify that the CI/CD pipeline correctly downloads the pre-built frontend artifact.
+2. Ensure that the Docker container uses the downloaded artifact instead of rebuilding the frontend.
+3. Run the Cypress E2E tests to confirm they execute successfully with the pre-built artifact.
+4. Measure and compare the CI time before and after the optimization to ensure a reduction in build time.
+5. Check resource usage logs to confirm reduced resource consumption during the CI process.
+
+# Subtasks:
+## 1. Configure Frontend Build to Store Artifact [pending]
+### Dependencies: None
+### Description: Modify the frontend build process to store the built artifact in an artifact repository.
+### Details:
+Update the frontend build script to include steps for storing the build output as an artifact in a designated artifact repository. Ensure the artifact is versioned and tagged appropriately for retrieval. Update any necessary build configuration files to support this process.
+
+## 2. Update CI/CD Pipeline to Download Artifact [pending]
+### Dependencies: 39.1
+### Description: Modify the CI/CD pipeline configuration to download the pre-built frontend artifact during the Cypress E2E job.
+### Details:
+Edit the CI/CD configuration files (e.g., Jenkinsfile, GitHub Actions YAML) to include a step that downloads the pre-built frontend artifact from the artifact repository. Ensure that the download step is placed before the Cypress E2E tests are executed.
+
+## 3. Modify Docker Setup to Use Pre-built Artifact [pending]
+### Dependencies: 39.2
+### Description: Adjust the Docker setup to utilize the downloaded pre-built frontend artifact instead of rebuilding it.
+### Details:
+Update the Dockerfile or Docker Compose configuration to copy the downloaded artifact into the Docker image. Remove any steps that rebuild the frontend within the Docker setup. Ensure that the environment is correctly configured to use the artifact.
+
+## 4. Verify Compatibility with Cypress Tests [pending]
+### Dependencies: None
+### Description: Ensure that the pre-built frontend artifact is compatible with the existing Cypress tests and that all configurations are correctly set.
+### Details:
+Run the Cypress E2E tests using the Docker setup with the pre-built artifact. Check for any issues related to environment variables or configurations that might affect the tests. Make necessary adjustments to ensure full compatibility.
+

@@ -1,0 +1,43 @@
+# Task ID: 94
+# Title: Create a Default Pull Request Template for GitHub
+# Status: done
+# Dependencies: None
+# Priority: medium
+# Description: Develop a standardized pull request template to streamline collaboration and simplify the review process on GitHub.
+# Details:
+
+
+# Test Strategy:
+
+
+# Subtasks:
+## 1. Create .github Folder and Template File [done]
+### Dependencies: None
+### Description: Create a .github folder in the repository root and add a PULL_REQUEST_TEMPLATE.md file.
+### Details:
+Use Markdown for formatting and include necessary sections.
+
+## 2. Define Template Structure and Sections [done]
+### Dependencies: 94.1
+### Description: Outline the template's structure with sections for title, description, related issues, and checklists.
+### Details:
+Include sections for clear title, description, related issues, checklist of requirements, and instructions for testing.
+
+## 3. Add Checklist of Requirements [done]
+### Dependencies: 94.2
+### Description: Develop a checklist to ensure contributors meet all necessary conditions before submitting a PR.
+### Details:
+Include items like passing tests, code documentation, and other project-specific requirements.
+
+## 4. Include Instructions for Testing and Additional Context [done]
+### Dependencies: None
+### Description: Provide detailed instructions on how to test changes and include space for additional context like screenshots.
+### Details:
+Ensure instructions are clear and concise, and include options for adding screenshots or logs.
+
+## 5. Finalize and Test the Template [done]
+### Dependencies: 94.4
+### Description: Complete the template and test it with a sample pull request to ensure it works as expected.
+### Details:
+Verify that GitHub automatically populates the template for new PRs and that all sections are functional.
+

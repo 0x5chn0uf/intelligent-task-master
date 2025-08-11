@@ -1,0 +1,52 @@
+# Task ID: 6
+# Title: Implement Audit Trail System for Wallets, Transactions, and Users
+# Status: done
+# Dependencies: 4
+# Priority: high
+# Description: Develop an audit trail system to log changes (who, when, what) on wallets, transactions, and users, including database and API traceability.
+# Details:
+To implement the audit trail system, start by designing a database schema to store audit logs. Each log entry should include fields for the entity type (wallet, transaction, user), the operation performed (create, update, delete), the user who performed the action, a timestamp, and a description of the change. Use a relational database like PostgreSQL to store these logs. 
+
+In the backend, modify the existing API endpoints for wallets, transactions, and users to include hooks that automatically generate audit logs whenever a change is made. Use middleware or decorators in FastAPI to intercept requests and responses, capturing the necessary information for the audit trail.
+
+Ensure that the audit trail is accessible via a secure API endpoint, allowing authorized users to query logs based on filters such as date range, user, or entity type. Implement pagination and sorting for efficient data retrieval.
+
+Consider security and privacy implications, ensuring that sensitive information is not logged or is appropriately masked.
+
+# Test Strategy:
+1. Unit Test: Write unit tests for the middleware or decorators to ensure they correctly capture and log changes.
+2. Integration Test: Perform integration testing by making API calls to modify wallets, transactions, and users, then verify that the corresponding audit logs are correctly created in the database.
+3. API Test: Test the audit trail API endpoint to ensure it returns the correct logs based on various filters and supports pagination and sorting.
+4. Security Test: Verify that sensitive data is not exposed in the logs and that only authorized users can access the audit trail API.
+
+# Subtasks:
+## 1. Design Database Schema for Audit Logs [done]
+### Dependencies: None
+### Description: Create a database schema to store audit logs with fields for entity type, operation, user, timestamp, and description.
+### Details:
+Use a relational database like PostgreSQL to store these logs.
+
+## 2. Modify API Endpoints for Automatic Audit Logging [done]
+### Dependencies: 6.1
+### Description: Modify existing API endpoints to include hooks for generating audit logs on changes.
+### Details:
+Use middleware or decorators in FastAPI to capture necessary information.
+
+## 3. Implement Secure API Endpoint for Audit Log Access [done]
+### Dependencies: 6.2
+### Description: Create a secure API endpoint for authorized users to query audit logs.
+### Details:
+Implement filters, pagination, and sorting for efficient data retrieval.
+
+## 4. Ensure Security and Privacy Compliance [done]
+### Dependencies: None
+### Description: Review and ensure that sensitive information is not logged or is appropriately masked.
+### Details:
+Implement data masking or exclusion for sensitive data.
+
+## 5. Deploy and Validate the Audit Trail System [done]
+### Dependencies: 6.4
+### Description: Deploy the audit trail system and validate its functionality.
+### Details:
+Perform thorough testing to ensure all components work as expected.
+

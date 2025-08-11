@@ -1,0 +1,96 @@
+# Task ID: 113
+# Title: Publish JWKS Endpoint for Zero-Downtime JWT Key Rotation
+# Status: done
+# Dependencies: 4
+# Priority: medium
+# Description: Develop a FastAPI endpoint at '/.well-known/jwks.json' that serves a JSON Web Key Set (JWKS) containing all active public keys for JWT verification, supporting caching and integration with key rotation logic.
+# Details:
+1. Implement a FastAPI route at '/.well-known/jwks.json' that returns a JSON Web Key Set (JWKS) compliant with RFC 7517 and OIDC discovery conventions.
+
+2. Define a Pydantic schema representing the JWKS structure, including keys with fields: 'kid' (key ID), 'alg' (algorithm), 'kty' (key type), and 'use' (public key usage).
+
+3. Integrate the endpoint with the existing key rotation system to dynamically include only currently valid public keys. Ensure the endpoint reflects newly promoted keys automatically without downtime.
+
+4. Implement HTTP caching headers:
+   - Support ETag header generation based on the current JWKS content to enable client-side cache validation.
+   - Add Cache-Control header with a configurable TTL to control caching duration.
+
+5. Use FastAPI dependency injection to provide the current set of active keys to the endpoint handler, facilitating testability and modularity.
+
+6. Update OpenAPI documentation to include the new JWKS endpoint with proper response schema and descriptions.
+
+7. Extend the operational runbook and troubleshooting guide to cover JWKS endpoint usage, caching behavior, and key rotation synchronization.
+
+8. Develop comprehensive unit tests for the endpoint logic, including key retrieval, schema validation, and header correctness.
+
+9. Create integration tests using FastAPI TestClient to verify:
+   - Successful fetching of the JWKS endpoint.
+   - Correct caching headers and ETag behavior.
+   - Proper reflection of key rotation changes in the JWKS response.
+
+10. Ensure the implementation depends on the authentication system (Task 4) and the key rotation functionality to guarantee consistency and security.
+
+# Test Strategy:
+1. Unit Tests:
+   - Mock the key retrieval dependency to test the JWKS endpoint returns the correct JSON structure with required fields ('kid', 'alg', 'kty', 'use').
+   - Verify ETag and Cache-Control headers are correctly set and change appropriately when keys change.
+
+2. Integration Tests:
+   - Use FastAPI TestClient to request the '/.well-known/jwks.json' endpoint and assert HTTP 200 responses with valid JWKS JSON.
+   - Test caching behavior by sending requests with 'If-None-Match' headers and verifying 304 Not Modified responses when appropriate.
+   - Simulate key rotation events and confirm the JWKS endpoint updates to reflect new keys without downtime.
+
+3. Documentation Verification:
+   - Confirm the OpenAPI docs include the JWKS endpoint with accurate schema.
+   - Review the operational runbook and troubleshooting guide for completeness and clarity regarding JWKS usage and key rotation.
+
+4. Security Checks:
+   - Ensure only active keys are exposed.
+   - Validate that the endpoint does not leak sensitive private key material.
+
+5. Performance:
+   - Test the endpoint under load to ensure caching headers reduce unnecessary processing and bandwidth.
+
+# Subtasks:
+## 1. Define JWKS Schemas & Key Formatting [done]
+### Dependencies: None
+### Description: Pydantic models in schemas/jwks.py and a utility in utils/jwt_keys.py to convert a public key into a valid JWK dictionary.
+### Details:
+
+
+## 2. Implement Key Retrieval Logic [done]
+### Dependencies: None
+### Description: A function that fetches all *active* public keys from the database/storage mechanism defined in Task 112.
+### Details:
+
+
+## 3. Create Initial API Endpoint [done]
+### Dependencies: None
+### Description: The GET /.well-known/jwks.json endpoint that retrieves keys, formats them into a JWKSet, and returns the response (without caching).
+### Details:
+
+
+## 4. Implement Redis Caching Layer [done]
+### Dependencies: None
+### Description: Add caching to the endpoint, storing the serialized JWKSet in Redis with a defined TTL.
+### Details:
+
+
+## 5. Integrate Cache Invalidation [done]
+### Dependencies: None
+### Description: Modify the Celery key rotation task (from Task 112) to call a function that clears the JWKS cache after a successful key promotion/retirement.
+### Details:
+
+
+## 6. Write Comprehensive Tests [done]
+### Dependencies: None
+### Description: Unit tests for key formatting and integration tests for the endpoint covering response correctness, content type, and caching behavior.
+### Details:
+
+
+## 7. Update Documentation [done]
+### Dependencies: None
+### Description: Document the JWKS endpoint in the API and authentication guides, explaining its purpose and how clients should use it.
+### Details:
+
+

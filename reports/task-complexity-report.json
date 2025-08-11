@@ -1,0 +1,21 @@
+{
+	"meta": {
+		"generatedAt": "2025-07-27T00:02:47.544Z",
+		"tasksAnalyzed": 1,
+		"totalTasks": 125,
+		"analysisCount": 1,
+		"thresholdScore": 5,
+		"projectName": "Taskmaster",
+		"usedResearch": false
+	},
+	"complexityAnalysis": [
+		{
+			"taskId": 133,
+			"taskTitle": "Implement Unified Memory Bridge with Indexed SQLite and Embeddings",
+			"complexityScore": 10,
+			"recommendedSubtasks": 12,
+			"expansionPrompt": "Divide this task into distinct phases: 1) Database schema and indexing design, 2) Embedding model integration and chunk processing, 3) Deduplication mechanism with SHA-256, 4) Helper API library development, 5) Asynchronous write queue implementation with WAL mode handling, 6) FTS-5 and fallback cosine similarity search integration, 7) Migration script for backfilling existing markdown files, 8) Metadata enrichment and new ENUM column implementation, 9) Aging and re-embedding background job setup, 10) Ranking tweaks with hybrid scoring strategies, 11) Command-line and environment variable configuration handling, 12) Comprehensive testing (unit, integration, chaos, and benchmark tests) along with documentation updates.",
+			"reasoning": "The task encompasses multiple intertwined components including designing a robust database schema, integrating an embedding model, handling deduplication, asynchronous processing, and performance tuning. The extensive requirements covering various technical areas demand a high complexity rating and a granular breakdown into a large number of subtasks."
+		}
+	]
+}

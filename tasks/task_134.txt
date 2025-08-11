@@ -1,0 +1,52 @@
+# Task ID: 134
+# Title: Investigate and Fix ASGI Transport Test Infrastructure Issue
+# Status: pending
+# Dependencies: None
+# Priority: medium-high
+# Description: Investigate and resolve the underlying test infrastructure issue that causes "assert response_complete.is_set()" errors with httpx.AsyncClient ASGI transport, eliminating the need for mock response workarounds in integration tests.
+# Details:
+The current test infrastructure relies on _create_mock_response fallbacks and global httpx.AsyncClient patching to work around ASGI transport failures. This approach masks the real issue and prevents integration tests from actually testing the complete request-response cycle through FastAPI endpoints.
+
+Key investigation areas:
+1. **Root Cause Analysis**: Investigate why httpx.AsyncClient with ASGI transport fails with "assert response_complete.is_set()" errors when making requests to FastAPI test endpoints in our integration test environment.
+
+2. **Test Environment Configuration**: Examine the current test setup including:
+   - TestClient vs httpx.AsyncClient configuration differences
+   - ASGI application lifecycle management during tests
+   - Middleware interference or dependency injection issues
+   - Database session and transaction management impacts
+
+3. **FastAPI Test Integration**: Research proper patterns for testing FastAPI applications with:
+   - Async context managers and lifespan events
+   - Database transactions in test environments
+   - Dependency injection container initialization
+   - Middleware stack configuration
+
+4. **Fix Implementation**: Develop a proper solution that:
+   - Allows httpx.AsyncClient to work reliably with ASGI transport
+   - Eliminates need for _create_mock_response fallbacks
+   - Maintains test isolation and performance
+   - Preserves existing test structure and fixtures
+
+5. **Mock Elimination**: Remove workaround code including:
+   - Global httpx.AsyncClient patching in test fixtures
+   - _create_mock_response fallback methods
+   - Any conditional logic that bypasses real HTTP requests
+
+6. **Validation**: Ensure integration tests actually exercise:
+   - Complete FastAPI request processing pipeline
+   - Real business logic execution (not mocked responses)
+   - Proper error handling and status codes
+   - Database operations and transaction management
+
+Expected outcomes:
+- Integration tests run reliably without ASGI transport errors
+- No mock responses used in integration test scenarios
+- Real FastAPI endpoints tested end-to-end
+- Improved test confidence and coverage quality
+- Simplified test infrastructure without workarounds
+
+This is a critical infrastructure improvement that will significantly enhance test reliability and ensure our integration tests actually validate the complete application behavior.
+
+# Test Strategy:
+Create unit tests for ASGI transport configuration and lifecycle management. Develop integration tests that verify httpx.AsyncClient can successfully make requests to FastAPI endpoints without fallbacks. Test edge cases including concurrent requests, database transactions, and middleware processing. Validate that removing mock response workarounds doesn't break existing test functionality. Measure test performance to ensure the fix doesn't significantly impact test execution time. Achieve comprehensive test coverage of the fixed infrastructure components and ensure all existing integration tests pass with the real ASGI transport.

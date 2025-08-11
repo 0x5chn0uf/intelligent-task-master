@@ -1,0 +1,47 @@
+# Task ID: 10
+# Title: Implement Custom Metadata for Wallets and Transactions
+# Status: pending
+# Dependencies: 6
+# Priority: medium
+# Description: Enable the addition of custom metadata such as tags, notes, and custom fields to wallets and transactions, with database and API support.
+# Details:
+To implement custom metadata for wallets and transactions, start by extending the database schema to include tables or fields for storing metadata. Consider using a flexible schema design, such as JSONB fields in PostgreSQL, to accommodate varying metadata structures. Update the API to include endpoints for adding, updating, and retrieving metadata associated with wallets and transactions. Ensure that the API supports filtering and searching based on metadata attributes. Implement validation to ensure metadata conforms to expected formats and constraints. Additionally, update the user interface to allow users to input and view metadata. Consider security implications, such as ensuring only authorized users can modify metadata.
+
+# Test Strategy:
+1. Verify that the database schema supports storing metadata by checking the presence of new tables or fields.
+2. Test API endpoints for adding, updating, and retrieving metadata to ensure they function correctly and handle various metadata structures.
+3. Validate that metadata can be searched and filtered through the API.
+4. Check that the user interface allows users to input and view metadata correctly.
+5. Conduct security tests to ensure unauthorized users cannot modify metadata.
+
+# Subtasks:
+## 1. Design and Extend Database Schema for Metadata [done]
+### Dependencies: None
+### Description: Extend the existing database schema to support custom metadata for wallets and transactions, using a flexible design such as JSONB fields in PostgreSQL to accommodate varying metadata structures.
+### Details:
+Analyze current schema and add new tables or fields to store metadata attributes like tags, notes, and custom fields. Ensure schema supports flexible and dynamic metadata without requiring frequent migrations.
+
+## 2. Develop API Endpoints for Metadata Management [done]
+### Dependencies: 10.1
+### Description: Create and update API endpoints to allow adding, updating, retrieving, filtering, and searching metadata associated with wallets and transactions.
+### Details:
+Implement RESTful endpoints that handle metadata CRUD operations. Include support for filtering and searching based on metadata attributes. Ensure API validation enforces metadata format and constraints.
+
+## 3. Implement Metadata Validation and Security Controls [done]
+### Dependencies: 10.2
+### Description: Add validation logic to ensure metadata conforms to expected formats and constraints, and enforce security measures so only authorized users can modify metadata.
+### Details:
+Define validation rules for metadata fields and implement authorization checks in the API layer to restrict metadata modifications to permitted users only.
+
+## 4. Update User Interface for Metadata Input and Display [done]
+### Dependencies: 10.2
+### Description: Enhance the user interface to allow users to input, edit, and view custom metadata on wallets and transactions.
+### Details:
+Design UI components for metadata entry fields such as tags, notes, and custom fields. Provide views to display metadata clearly and support user-friendly interaction.
+
+## 5. Integrate and Perform End-to-End Testing [done]
+### Dependencies: 10.4
+### Description: Integrate all components and conduct comprehensive end-to-end testing to ensure metadata functionality works seamlessly from database to API to UI.
+### Details:
+Test the full workflow of adding, updating, retrieving, filtering, and displaying metadata, including validation and security aspects, to confirm system robustness.
+
