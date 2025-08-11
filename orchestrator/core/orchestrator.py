@@ -223,6 +223,49 @@ class TaskOrchestrator:
                         data=phase_result.data
                     )
                 
+                # Check if this phase requires Claude Code handoff
+                if (phase == WorkflowPhase.PLAN and 
+                    phase_result.data.get("status") == "awaiting_claude_code_planning"):
+                    
+                    # Save current state and pause for Claude Code planning
+                    workflow_state["status"] = "paused_for_planning"
+                    workflow_state["awaiting_claude_code"] = True
+                    workflow_state["handoff_file"] = phase_result.data.get("handoff_file")
+                    self._save_workflow_state(task_id, workflow_state)
+                    
+                    return WorkflowResult(
+                        success=True,
+                        message=(f"Workflow paused after {phase.value} phase. "
+                               f"{phase_result.message}"),
+                        phase=phase.value,
+                        data={
+                            **phase_result.data,
+                            "workflow_paused": True,
+                            "resume_command": f"python3 .taskmaster/orchestrator/orchestrator_cli.py resume-planning {task_id}"
+                        }
+                    )
+                
+                elif (phase == WorkflowPhase.IMPLEMENT and 
+                      phase_result.data.get("status") == "awaiting_claude_code_implementation"):
+                    
+                    # Save current state and pause for Claude Code implementation
+                    workflow_state["status"] = "paused_for_implementation"
+                    workflow_state["awaiting_claude_code"] = True
+                    workflow_state["handoff_file"] = phase_result.data.get("handoff_file")
+                    self._save_workflow_state(task_id, workflow_state)
+                    
+                    return WorkflowResult(
+                        success=True,
+                        message=(f"Workflow paused after {phase.value} phase. "
+                               f"{phase_result.message}"),
+                        phase=phase.value,
+                        data={
+                            **phase_result.data,
+                            "workflow_paused": True,
+                            "resume_command": f"python3 .taskmaster/orchestrator/orchestrator_cli.py resume {task_id}"
+                        }
+                    )
+                
                 # Mark phase as completed
                 completed_phases.append(phase.value)
                 workflow_state["completed_phases"] = completed_phases
@@ -331,35 +374,185 @@ class TaskOrchestrator:
         )
     
     def _execute_plan_phase(self, task_id: str, task_context: Dict[str, Any]) -> WorkflowResult:
-        """Execute PLAN phase with subtask integration."""
-        phase_data = {
-            "planning_completed": True,
-            "subtasks_integrated": False
-        }
+        """
+        Execute PLAN phase - hands off to Claude Code for detailed planning.
         
-        # Integrate with TaskMaster for subtask creation
+        This phase:
+        1. Provides task context and isolation guidelines to Claude Code
+        2. PAUSES orchestrator execution 
+        3. Returns control to Claude Code for detailed plan generation
+        4. Claude Code should create subtasks and call orchestrator.resume_after_planning(task_id) when done
+        """
         try:
-            subtasks_created = self.integration_hub.integrate_subtasks(task_id, task_context)
-            phase_data["subtasks_created"] = subtasks_created
-            phase_data["subtasks_integrated"] = True
+            # Prepare planning guidance for Claude Code
+            planning_guidance = self._prepare_planning_guidance(task_id, task_context)
+            
+            # Create planning handoff file for Claude Code
+            handoff_file = self.state_dir / f"planning_handoff_{task_id}.json"
+            with open(handoff_file, 'w') as f:
+                json.dump({
+                    "task_id": task_id,
+                    "phase": "plan",
+                    "status": "awaiting_claude_code",
+                    "created_at": datetime.now().isoformat(),
+                    "task_context": task_context,
+                    "planning_guidance": planning_guidance,
+                    "instructions_for_claude": {
+                        "what_to_do": "Create detailed implementation plan and subtasks following isolation guidelines",
+                        "when_done": f"Run: python3 .taskmaster/orchestrator/orchestrator_cli.py resume-planning {task_id}",
+                        "guidance_file": str(handoff_file),
+                        "requirements": [
+                            "Create comprehensive subtasks in TaskMaster",
+                            "Follow isolation design principles",
+                            "Include clear implementation steps",
+                            "Define success criteria"
+                        ]
+                    }
+                }, f, indent=2)
+            
+            # Mark workflow as paused for planning
+            return WorkflowResult(
+                success=True,
+                message=f"PLAN phase ready - Claude Code should now create detailed plan for Task {task_id}",
+                phase="plan",
+                data={
+                    "status": "awaiting_claude_code_planning",
+                    "handoff_file": str(handoff_file),
+                    "planning_guidance": planning_guidance,
+                    "next_action": f"Claude Code should create plan and then run: orchestrator_cli.py resume-planning {task_id}"
+                }
+            )
+            
         except Exception as e:
-            self.logger.warning(f"Subtask integration failed: {e}")
-        
-        return WorkflowResult(
-            success=True,
-            message="Plan phase completed",
-            phase="plan",
-            data=phase_data
-        )
+            return WorkflowResult(
+                success=False,
+                message=f"PLAN phase setup failed: {e}",
+                phase="plan",
+                data={"error": str(e)}
+            )
+    
+    def _prepare_planning_guidance(self, task_id: str, task_context: Dict[str, Any]) -> Dict[str, Any]:
+        """Prepare comprehensive planning guidance for Claude Code."""
+        return {
+            "task_summary": {
+                "id": task_id,
+                "title": task_context.get("title", "Unknown Task"),
+                "description": task_context.get("description", "No description available")
+            },
+            "planning_requirements": [
+                "Break down task into clear, actionable subtasks",
+                "Follow isolation design principles",
+                "Create subtasks in TaskMaster with proper dependencies",
+                "Define clear success criteria for each subtask",
+                "Consider testing requirements",
+                "Include documentation updates if needed"
+            ],
+            "isolation_guidelines": {
+                "principles": [
+                    "Each component should have a single responsibility",
+                    "Minimize coupling between components",
+                    "Use dependency injection for external dependencies",
+                    "Follow established architectural patterns",
+                    "Ensure testability and maintainability"
+                ],
+                "considerations": [
+                    "What files/components will be affected?",
+                    "What new interfaces might be needed?",
+                    "How will this integrate with existing code?",
+                    "What error handling is required?"
+                ]
+            },
+            "deliverables": [
+                "Detailed subtasks created in TaskMaster",
+                "Implementation approach documented",
+                "Dependencies identified and mapped",
+                "Testing strategy defined"
+            ],
+            "completion_signal": {
+                "command": f"python3 .taskmaster/orchestrator/orchestrator_cli.py resume-planning {task_id}",
+                "description": "Run this command when planning is complete to continue orchestration"
+            }
+        }
     
     def _execute_implement_phase(self, task_id: str, task_context: Dict[str, Any]) -> WorkflowResult:
-        """Execute IMPLEMENT phase with progress tracking."""
-        return WorkflowResult(
-            success=True,
-            message="Implement phase provides execution framework",
-            phase="implement",
-            data={"framework_provided": True}
-        )
+        """
+        Execute IMPLEMENT phase - hands off to Claude Code for actual work.
+        
+        This phase:
+        1. Sets up implementation framework and guidance
+        2. PAUSES orchestrator execution 
+        3. Returns control to Claude Code with implementation context
+        4. Claude Code does the actual implementation work
+        5. Claude Code should call orchestrator.resume_after_implementation(task_id) when done
+        """
+        try:
+            # Get implementation guidance from previous phases
+            implementation_guidance = self._prepare_implementation_guidance(task_id, task_context)
+            
+            # Create implementation handoff file for Claude Code
+            handoff_file = self.state_dir / f"implementation_handoff_{task_id}.json"
+            with open(handoff_file, 'w') as f:
+                json.dump({
+                    "task_id": task_id,
+                    "phase": "implement",
+                    "status": "awaiting_claude_code",
+                    "created_at": datetime.now().isoformat(),
+                    "task_context": task_context,
+                    "implementation_guidance": implementation_guidance,
+                    "instructions_for_claude": {
+                        "what_to_do": "Implement the task according to the plan and guidance provided",
+                        "when_done": f"Run: python3 .taskmaster/orchestrator/orchestrator_cli.py resume {task_id}",
+                        "guidance_file": str(handoff_file),
+                        "progress_tracking": "Update subtask status in TaskMaster as you complete them"
+                    }
+                }, f, indent=2)
+            
+            # Mark workflow as paused for implementation
+            return WorkflowResult(
+                success=True,
+                message=f"IMPLEMENT phase ready - Claude Code should now implement Task {task_id}",
+                phase="implement",
+                data={
+                    "status": "awaiting_claude_code_implementation",
+                    "handoff_file": str(handoff_file),
+                    "implementation_guidance": implementation_guidance,
+                    "next_action": f"Claude Code should implement task and then run: orchestrator_cli.py resume {task_id}"
+                }
+            )
+            
+        except Exception as e:
+            return WorkflowResult(
+                success=False,
+                message=f"IMPLEMENT phase setup failed: {e}",
+                phase="implement",
+                data={"error": str(e)}
+            )
+    
+    def _prepare_implementation_guidance(self, task_id: str, task_context: Dict[str, Any]) -> Dict[str, Any]:
+        """Prepare comprehensive implementation guidance for Claude Code."""
+        return {
+            "task_summary": {
+                "id": task_id,
+                "title": task_context.get("title", "Unknown Task"),
+                "description": task_context.get("description", "No description available")
+            },
+            "implementation_approach": [
+                "Follow the subtasks created in the PLAN phase",
+                "Update TaskMaster subtask status as you complete each one",
+                "Run tests frequently to ensure code quality",
+                "Follow project coding standards and patterns"
+            ],
+            "success_criteria": [
+                "All subtasks marked as completed in TaskMaster",
+                "Implementation matches task requirements",
+                "Tests pass successfully",
+                "Code follows project conventions"
+            ],
+            "completion_signal": {
+                "command": f"python3 .taskmaster/orchestrator/orchestrator_cli.py resume {task_id}",
+                "description": "Run this command when implementation is complete to continue orchestration"
+            }
+        }
     
     def _execute_complete_phase(self, task_id: str, task_context: Dict[str, Any]) -> WorkflowResult:
         """Execute COMPLETE phase with validation."""
@@ -556,3 +749,242 @@ class TaskOrchestrator:
                 self.logger.warning(f"Failed to process workflow file {state_file}: {e}")
         
         return cleaned_count
+    
+    def resume_after_implementation(self, task_id: str) -> WorkflowResult:
+        """
+        Resume workflow after Claude Code has completed implementation.
+        
+        Args:
+            task_id: TaskMaster task ID
+            
+        Returns:
+            WorkflowResult with resumption status
+        """
+        try:
+            # Check if workflow is paused for implementation
+            workflow_state = self.get_workflow_status(task_id)
+            if not workflow_state:
+                return WorkflowResult(
+                    success=False,
+                    message=f"No workflow found for Task {task_id}",
+                    phase="resume",
+                    data={"error": "Workflow not found"}
+                )
+            
+            if workflow_state.get("status") != "paused_for_implementation":
+                return WorkflowResult(
+                    success=False,
+                    message=f"Task {task_id} is not paused for implementation (status: {workflow_state.get('status')})",
+                    phase="resume",
+                    data={"current_status": workflow_state.get("status")}
+                )
+            
+            self.logger.info(f"Resuming workflow for Task {task_id} after implementation")
+            
+            # Get task context
+            handoff_file = Path(workflow_state.get("handoff_file", ""))
+            task_context = {}
+            
+            if handoff_file.exists():
+                with open(handoff_file, 'r') as f:
+                    handoff_data = json.load(f)
+                    task_context = handoff_data.get("task_context", {})
+                # Clean up handoff file
+                handoff_file.unlink()
+            
+            # Mark IMPLEMENT phase as completed
+            completed_phases = workflow_state.get("completed_phases", [])
+            if "implement" not in completed_phases:
+                completed_phases.append("implement")
+            
+            # Continue with remaining phases (COMPLETE and ARCHIVE)
+            remaining_phases = [WorkflowPhase.COMPLETE, WorkflowPhase.ARCHIVE]
+            
+            for phase in remaining_phases:
+                if phase.value in completed_phases:
+                    continue
+                
+                self.logger.info(f"Executing phase: {phase.value}")
+                
+                # Update current phase
+                workflow_state["current_phase"] = phase.value
+                workflow_state["status"] = WorkflowStatus.RUNNING.value
+                workflow_state["awaiting_claude_code"] = False
+                self._save_workflow_state(task_id, workflow_state)
+                
+                # Execute phase
+                phase_result = self._execute_phase(phase, task_id, task_context, workflow_state)
+                
+                if not phase_result.success:
+                    workflow_state["status"] = WorkflowStatus.FAILED.value
+                    self._save_workflow_state(task_id, workflow_state)
+                    
+                    return WorkflowResult(
+                        success=False,
+                        message=f"Phase {phase.value} failed after resumption: {phase_result.message}",
+                        phase=phase.value,
+                        data=phase_result.data
+                    )
+                
+                # Mark phase as completed
+                completed_phases.append(phase.value)
+                workflow_state["completed_phases"] = completed_phases
+                
+                self.logger.info(f"Phase {phase.value} completed successfully")
+            
+            # Mark workflow as completed
+            workflow_state["status"] = WorkflowStatus.COMPLETED.value
+            workflow_state["completed_at"] = datetime.now().isoformat()
+            self._save_workflow_state(task_id, workflow_state)
+            
+            # Clean up checkpoint
+            self._remove_checkpoint(task_id)
+            
+            return WorkflowResult(
+                success=True,
+                message=f"Workflow resumed and completed successfully for Task {task_id}",
+                phase="archive",
+                data={
+                    "completed_phases": completed_phases,
+                    "resumed_from": "implementation"
+                }
+            )
+            
+        except Exception as e:
+            self.logger.error(f"Failed to resume workflow for Task {task_id}: {e}")
+            return WorkflowResult(
+                success=False,
+                message=f"Resume failed: {e}",
+                phase="resume",
+                data={"error": str(e)}
+            )
+    
+    def resume_after_planning(self, task_id: str) -> WorkflowResult:
+        """
+        Resume workflow after Claude Code has completed planning.
+        
+        Args:
+            task_id: TaskMaster task ID
+            
+        Returns:
+            WorkflowResult with resumption status
+        """
+        try:
+            # Check if workflow is paused for planning
+            workflow_state = self.get_workflow_status(task_id)
+            if not workflow_state:
+                return WorkflowResult(
+                    success=False,
+                    message=f"No workflow found for Task {task_id}",
+                    phase="resume-planning",
+                    data={"error": "Workflow not found"}
+                )
+            
+            if workflow_state.get("status") != "paused_for_planning":
+                return WorkflowResult(
+                    success=False,
+                    message=f"Task {task_id} is not paused for planning (status: {workflow_state.get('status')})",
+                    phase="resume-planning",
+                    data={"current_status": workflow_state.get("status")}
+                )
+            
+            self.logger.info(f"Resuming workflow for Task {task_id} after planning")
+            
+            # Get task context
+            handoff_file = Path(workflow_state.get("handoff_file", ""))
+            task_context = {}
+            
+            if handoff_file.exists():
+                with open(handoff_file, 'r') as f:
+                    handoff_data = json.load(f)
+                    task_context = handoff_data.get("task_context", {})
+                # Clean up handoff file
+                handoff_file.unlink()
+            
+            # Mark PLAN phase as completed
+            completed_phases = workflow_state.get("completed_phases", [])
+            if "plan" not in completed_phases:
+                completed_phases.append("plan")
+            
+            # Continue with remaining phases (IMPLEMENT, COMPLETE, ARCHIVE)
+            remaining_phases = [WorkflowPhase.IMPLEMENT, WorkflowPhase.COMPLETE, WorkflowPhase.ARCHIVE]
+            
+            for phase in remaining_phases:
+                if phase.value in completed_phases:
+                    continue
+                
+                self.logger.info(f"Executing phase: {phase.value}")
+                
+                # Update current phase
+                workflow_state["current_phase"] = phase.value
+                workflow_state["status"] = WorkflowStatus.RUNNING.value
+                workflow_state["awaiting_claude_code"] = False
+                self._save_workflow_state(task_id, workflow_state)
+                
+                # Execute phase
+                phase_result = self._execute_phase(phase, task_id, task_context, workflow_state)
+                
+                if not phase_result.success:
+                    workflow_state["status"] = WorkflowStatus.FAILED.value
+                    self._save_workflow_state(task_id, workflow_state)
+                    
+                    return WorkflowResult(
+                        success=False,
+                        message=f"Phase {phase.value} failed after resumption: {phase_result.message}",
+                        phase=phase.value,
+                        data=phase_result.data
+                    )
+                
+                # Check for implementation handoff
+                if (phase == WorkflowPhase.IMPLEMENT and 
+                    phase_result.data.get("status") == "awaiting_claude_code_implementation"):
+                    
+                    # Save current state and pause for Claude Code implementation
+                    workflow_state["status"] = "paused_for_implementation"
+                    workflow_state["awaiting_claude_code"] = True
+                    workflow_state["handoff_file"] = phase_result.data.get("handoff_file")
+                    workflow_state["completed_phases"] = completed_phases + ["plan"]  # Mark plan as completed
+                    self._save_workflow_state(task_id, workflow_state)
+                    
+                    return WorkflowResult(
+                        success=True,
+                        message=(f"Planning completed, now paused for implementation. "
+                               f"{phase_result.message}"),
+                        phase=phase.value,
+                        data={
+                            **phase_result.data,
+                            "workflow_paused": True,
+                            "planning_completed": True,
+                            "resume_command": f"python3 .taskmaster/orchestrator/orchestrator_cli.py resume {task_id}"
+                        }
+                    )
+                
+                # Mark phase as completed
+                completed_phases.append(phase.value)
+                workflow_state["completed_phases"] = completed_phases
+                
+                self.logger.info(f"Phase {phase.value} completed successfully")
+            
+            # If we reach here, all phases completed (shouldn't happen normally due to IMPLEMENT handoff)
+            workflow_state["status"] = WorkflowStatus.COMPLETED.value
+            workflow_state["completed_at"] = datetime.now().isoformat()
+            self._save_workflow_state(task_id, workflow_state)
+            
+            return WorkflowResult(
+                success=True,
+                message=f"Workflow resumed after planning and completed successfully for Task {task_id}",
+                phase="archive",
+                data={
+                    "completed_phases": completed_phases,
+                    "resumed_from": "planning"
+                }
+            )
+            
+        except Exception as e:
+            self.logger.error(f"Failed to resume workflow after planning for Task {task_id}: {e}")
+            return WorkflowResult(
+                success=False,
+                message=f"Resume after planning failed: {e}",
+                phase="resume-planning",
+                data={"error": str(e)}
+            )

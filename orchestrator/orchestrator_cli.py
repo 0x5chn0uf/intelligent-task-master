@@ -221,6 +221,80 @@ def cleanup_old_workflows(days: int = 30, project_root: Optional[Path] = None) -
         return False
 
 
+def resume_workflow_after_planning(task_id: str, project_root: Optional[Path] = None) -> bool:
+    """
+    Resume workflow after Claude Code completes planning.
+    
+    Args:
+        task_id: TaskMaster task ID
+        project_root: Project root directory
+        
+    Returns:
+        True if resumption successful
+    """
+    try:
+        print(f"🔄 Resuming workflow after planning for Task {task_id}")
+        
+        orchestrator = TaskOrchestrator(
+            project_root=project_root,
+            enable_sara=False,  # Planning already done
+            log_level="INFO"
+        )
+        
+        result = orchestrator.resume_after_planning(task_id)
+        
+        if result.success:
+            print(f"✅ SUCCESS: {result.message}")
+            
+            # Show next action if workflow paused again
+            if result.data.get("workflow_paused"):
+                print(f"📋 Next Action: {result.data.get('resume_command', 'Check workflow status')}")
+            
+            return True
+        else:
+            print(f"❌ FAILED: {result.message}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Error resuming workflow after planning: {e}")
+        return False
+
+
+def resume_workflow_after_implementation(task_id: str, project_root: Optional[Path] = None) -> bool:
+    """
+    Resume workflow after Claude Code completes implementation.
+    
+    Args:
+        task_id: TaskMaster task ID
+        project_root: Project root directory
+        
+    Returns:
+        True if resumption successful
+    """
+    try:
+        print(f"🔄 Resuming workflow after implementation for Task {task_id}")
+        
+        orchestrator = TaskOrchestrator(
+            project_root=project_root,
+            enable_sara=False,  # Implementation already done
+            log_level="INFO"
+        )
+        
+        result = orchestrator.resume_after_implementation(task_id)
+        
+        if result.success:
+            print(f"✅ SUCCESS: {result.message}")
+            print(f"📋 Task {task_id} workflow completed with archiving")
+            return True
+        else:
+            print(f"❌ FAILED: {result.message}")
+            return False
+            
+    except Exception as e:
+        print(f"❌ Error resuming workflow after implementation: {e}")
+        return False
+
+
 def test_orchestrator_setup(project_root: Optional[Path] = None) -> bool:
     """
     Test orchestrator setup and configuration.
@@ -372,6 +446,14 @@ def main():
     # Test command
     test_parser = subparsers.add_parser("test", help="Test orchestrator setup and configuration")
     
+    # Resume-planning command
+    resume_planning_parser = subparsers.add_parser("resume-planning", help="Resume workflow after Claude Code completes planning")
+    resume_planning_parser.add_argument("task_id", help="TaskMaster task ID")
+    
+    # Resume command
+    resume_parser = subparsers.add_parser("resume", help="Resume workflow after Claude Code completes implementation")
+    resume_parser.add_argument("task_id", help="TaskMaster task ID")
+    
     args = parser.parse_args()
     
     if not args.command:
@@ -409,6 +491,18 @@ def main():
     
     elif args.command == "test":
         success = test_orchestrator_setup(project_root=args.project_root)
+    
+    elif args.command == "resume-planning":
+        success = resume_workflow_after_planning(
+            task_id=args.task_id,
+            project_root=args.project_root
+        )
+    
+    elif args.command == "resume":
+        success = resume_workflow_after_implementation(
+            task_id=args.task_id,
+            project_root=args.project_root
+        )
     
     return 0 if success else 1
 
